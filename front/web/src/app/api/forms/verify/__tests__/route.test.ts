@@ -20,8 +20,8 @@ jest.mock('next/headers', () => ({
 
 const mockedLeadCapture = leadCapture as jest.Mocked<typeof leadCapture>;
 
-function makeRequest(body: Record<string, unknown>): NextRequest {
-  return new NextRequest('http://localhost/api/forms/verify', {
+function makeRequest(body: Record<string, unknown>, host = 'localhost'): NextRequest {
+  return new NextRequest(`http://${host}/api/forms/verify`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -63,18 +63,40 @@ describe('POST /api/forms/verify — auto-connexion après vérification du code
     };
 
     // Le jeton vit dans le cookie httpOnly — jamais dans le JSON.
-    expect(cookieSet).toHaveBeenCalledTimes(1);
+    expect(cookieSet).toHaveBeenCalledTimes(2);
     const [name, value, options] = cookieSet.mock.calls[0] as [string, string, Record<string, unknown>];
     expect(name).toBe('leopardo_token');
     expect(value).toBe('42|plainTextTokenValue1234567890');
     expect(options.httpOnly).toBe(true);
     expect(options.sameSite).toBe('strict');
     expect(options.path).toBe('/');
+    const [dashboardName, dashboardValue, dashboardOptions] = cookieSet.mock.calls[1] as [string, string, Record<string, unknown>];
+    expect(dashboardName).toBe('leopardo_dashboard_token');
+    expect(dashboardValue).toBe(value);
+    expect(dashboardOptions).toMatchObject({ httpOnly: true, sameSite: 'strict', path: '/' });
+    expect(dashboardOptions.domain).toBeUndefined();
 
     expect(payload.data.token).toBeUndefined();
     expect(payload.data.sessionEstablished).toBe(true);
     // Les données utiles restent présentes pour l'écran de succès.
     expect(payload.data.company).toBeDefined();
+  });
+
+  it('partage la session OTP avec le dashboard sur les sous-domaines Leopardo', async () => {
+    await POST(makeRequest({ email: 'fondateur@techcorp.dz', code: '123456' }, 'www.leopardo-rh.com'));
+
+    const dashboardCall = cookieSet.mock.calls.find(([name]) => name === 'leopardo_dashboard_token');
+    expect(dashboardCall).toBeDefined();
+    expect((dashboardCall?.[2] as Record<string, unknown>).domain).toBe('.leopardo-rh.com');
+  });
+
+  it('ne partage pas le cookie d’authentification avec un domaine public tiers', async () => {
+    await POST(makeRequest({ email: 'fondateur@techcorp.dz', code: '123456' }, 'www.verinox.com.tr'));
+
+    expect(cookieSet).toHaveBeenCalledTimes(2);
+    for (const [, , options] of cookieSet.mock.calls as [string, string, Record<string, unknown>][]) {
+      expect(options.domain).toBeUndefined();
+    }
   });
 
   it('ne pose aucun cookie si le backend ne renvoie pas de jeton (repli)', async () => {

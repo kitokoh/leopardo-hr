@@ -46,6 +46,7 @@ if (!process.env.E2E_API_URL) {
 const API_BASE_URL = process.env.E2E_API_URL.replace(/\/+$/, '');
 const API_V1_URL = API_BASE_URL.endsWith('/api/v1') ? API_BASE_URL : `${API_BASE_URL}/api/v1`;
 const MAILCATCHER_URL = (process.env.E2E_MAILCATCHER_URL || '').replace(/\/+$/, '');
+const DASHBOARD_URL = process.env.E2E_DASHBOARD_URL ?? 'http://127.0.0.1:3015';
 const isolatedFunnelEnabled = process.env.E2E_ENABLE_ISOLATED_FUNNEL === 'true';
 
 function isLoopbackUrl(value: string): boolean {
@@ -259,7 +260,10 @@ async function verifiedSignupViaVitrine(
     }
   }
   expect(verified, 'le code reçu doit créer le compte et établir la session').toBe(true);
-  await page.waitForURL((url) => url.pathname === '/dashboard', { timeout: 30_000 });
+  await page.waitForURL(
+    (url) => url.origin === new URL(DASHBOARD_URL).origin && url.pathname === '/dashboard',
+    { timeout: 30_000 },
+  );
   await expect(page.locator('body')).toBeVisible();
   return Date.now() - startedAt;
 }
@@ -417,11 +421,14 @@ async function establishTenantSession(
   expect(savedPassword.status(), `définition du mot de passe → ${savedPassword.status()}`).toBe(200);
   await expect(page.locator('a[href="/auth/login"]')).toBeVisible({ timeout: 10_000 });
 
-  await page.goto('/auth/login', { waitUntil: 'domcontentloaded' });
-  await page.locator('#email-address').fill(email);
-  await page.locator('#password').fill(password);
-  await page.locator('form:has(#email-address) button[type="submit"]').click();
-  await page.waitForURL(/\/dashboard/, { timeout: 30_000 });
+  await page.goto(`${DASHBOARD_URL}/auth/login`, { waitUntil: 'domcontentloaded' });
+  await page.locator('#login-email').fill(email);
+  await page.locator('#login-password').fill(password);
+  await page.locator('form:has(#login-email) button[type="submit"]').click();
+  await page.waitForURL(
+    (url) => url.origin === new URL(DASHBOARD_URL).origin && /\/dashboard(?:\/|$)/.test(url.pathname),
+    { timeout: 30_000 },
+  );
   await expect(page.locator('body')).toBeVisible();
 }
 
