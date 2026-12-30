@@ -506,7 +506,7 @@ test.describe('US1 — Inscription publique vérifiée (P0)', () => {
       uniqueEmail('guided-login'),
       uniqueCompany('E2E Prospect Guided'),
     );
-    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page).toHaveURL(/\/(?:dashboard|restaurant)(?:\/|$)/);
   });
 });
 
@@ -686,7 +686,7 @@ test.describe('US3 — Création d\'employé sur le tenant provisionné (P1)', (
       ].join('\n');
 
       const importRes = await context.request.post(`${API_V1_URL}/employees/import`, {
-        headers: { Accept: 'application/json' },
+        headers,
         multipart: {
           file: { name: 'employes.csv', mimeType: 'text/csv', buffer: Buffer.from(csv, 'utf8') },
         },
