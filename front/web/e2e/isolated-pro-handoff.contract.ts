@@ -555,7 +555,8 @@ for (const item of scenarios) {
       await traveler.waitForURL(`${surface}/billets/reservation?trip=${travelTripId}`);
       const bookingForm = traveler.locator('form').filter({ has: traveler.getByLabel('Nom complet') });
       await bookingForm.getByLabel('Nom complet').fill('Voyageur E2E Isolé');
-      await bookingForm.getByLabel('E-mail').fill(`gvoyage-${Date.now()}@example.test`);
+      await bookingForm.getByRole('textbox', { name: 'E-mail', exact: true })
+        .fill(`gvoyage-${Date.now()}@example.test`);
 
       const [bookingResponse] = await Promise.all([
         traveler.waitForResponse((response) =>
