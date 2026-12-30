@@ -166,6 +166,20 @@ async function clickAndVerify(
   checkTarget(new URL(page.url()), origin, path, expected);
   const emailInput = page.locator('main form input[name="email"], form #login-email').first();
   await expect(emailInput).toBeVisible();
+  const hydration = await page.evaluate(() => {
+    const input = document.querySelector('main form input[name="email"], form #login-email');
+    const inputKeys = input ? Object.keys(input) : [];
+    const loadedChunks = performance.getEntriesByType('resource')
+      .filter((entry) => entry.name.includes('/_next/static/chunks/')).length;
+    return {
+      readyState: document.readyState,
+      scriptCount: document.querySelectorAll('script[src]').length,
+      loadedChunks,
+      reactAttached: inputKeys.some((key) => key.startsWith('__reactFiber$')),
+      inputDisabled: input instanceof HTMLInputElement ? input.disabled : null,
+    };
+  });
+  console.log(`[handoff hydration] ${JSON.stringify(hydration)}`);
   await expect(emailInput).toBeEnabled();
 }
 
@@ -197,6 +211,12 @@ for (const item of scenarios) {
       if (message.type() === 'error') {
         console.log(`[handoff browser console] ${message.text()}`);
       }
+    });
+    page.on('requestfailed', (request) => {
+      console.log(`[handoff browser requestfailed] ${request.method()} ${request.url()} :: ${request.failure()?.errorText ?? 'unknown'}`);
+    });
+    page.on('websocket', (socket) => {
+      console.log(`[handoff browser websocket] ${socket.url()}`);
     });
     const unsafe: string[] = [];
     const allowedWrites: string[] = [];
