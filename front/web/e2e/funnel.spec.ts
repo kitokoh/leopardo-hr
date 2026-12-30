@@ -306,12 +306,22 @@ async function fetchMailcatcherMessages(
       return `${String(recipient.Mailbox ?? recipient.mailbox ?? '')}@${String(recipient.Domain ?? recipient.domain ?? '')}`;
     });
     if (!to.some((address) => address.toLowerCase() === toEmail.toLowerCase())) continue;
+    const id = String(msg.ID ?? msg.id ?? '');
+    if (!id) throw new Error(`[mail catcher] message sans ID pour ${toEmail}`);
+    // Mailpit's `/api/v1/messages` contains summaries only. Fetch the actual
+    // message before searching its OTP or magic link in Text/HTML.
+    const detailResponse = await request.get(
+      `${MAILCATCHER_URL}/api/v1/message/${encodeURIComponent(id)}`,
+      { timeout: 15_000 },
+    );
+    expect(detailResponse.ok(), `[mail catcher] détail du message ${id} indisponible`).toBeTruthy();
+    const detail = (await detailResponse.json()) as Record<string, unknown>;
     messages.push({
-      id: String(msg.ID ?? msg.id ?? ''),
+      id,
       to,
-      subject: String(msg.Subject ?? msg.subject ?? ''),
-      text: String(msg.Text ?? msg.text ?? ''),
-      html: String(msg.HTML ?? msg.html ?? ''),
+      subject: String(detail.Subject ?? detail.subject ?? msg.Subject ?? msg.subject ?? ''),
+      text: String(detail.Text ?? detail.text ?? ''),
+      html: String(detail.HTML ?? detail.html ?? ''),
     });
   }
   return messages;
