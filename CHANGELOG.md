@@ -4,8 +4,14 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ## [Unreleased] — isolation tenant et idempotence des paiements
 
+### Tests & CI
+
+- #10645 — Après chaque CTA réel, la recette Playwright crée un compte neuf par pack, valide le vrai OTP reçu par Mailpit et exige une session établie. Zeat fait ensuite passer une commande UAT isolée de la caisse à la cuisine et vérifie l’isolation entre établissements. Gvoyage réserve depuis son checkout réel puis le workflow relit la réservation et le siège dans PostgreSQL isolé.
+- #5146 — Les parcours du funnel qui écrivent des comptes ou employés s'exécutent sur PostgreSQL isolé et Mailpit loopback. Le garde refuse les cibles distantes et le rapport JUnit échoue si un scénario attendu manque ou est skippé ; les smokes publics restent en lecture seule.
+
 ### Documentation
 
+- #10645 — Documenter les origines loopback, les fixtures synthétiques, les assertions Zeat/Gvoyage et les preuves conservées par la recette navigateur isolée.
 - #10847 — Spécifier les parcours de boîtes professionnelles Verinox, accès au webmail et distinction avec les notifications.
 
 ### Changed
@@ -62,6 +68,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### TravelAgency
 
+- #10645 — La fiche Gvoyage ouvre désormais le checkout sur la vitrine monolithique et sur l’application de distribution autonome. Il lit les tarifs, villes et sièges du contrat marketplace puis crée une réservation idempotente.
 - #10817 — Gvoyage et l’Admin affichent les montants de réservation selon l’exposant qualifié (0, 2 ou 3) et la locale active; une devise absente ou non qualifiée n’est pas convertie par défaut.
 - #10793 — Les tarifs de trajet exigent une devise ISO prise en charge et cohérente avant publication ou réservation; les imports, conversions, parcours aller-retour et réponses publiques appliquent le même contrat sans réécrire les montants historiques.
 - #10718 — Les listes de comptes corporate et de devis sont paginées en SQL avec tri stable, métadonnées explicites et portée par société; les tests vérifient l’absence de fuite et la traversée complète de 65 lignes.

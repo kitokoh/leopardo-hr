@@ -1,0 +1,54 @@
+# Recette navigateur isolée Zeat et Gvoyage (#10645)
+
+## Autorité d’exécution
+
+La recette est lancée par `.github/workflows/e2e-isolated.yml`, après création de PostgreSQL et Redis éphémères, démarrage de l’API locale et installation de Mailpit. Les vitrines, le portail, le tableau de bord et l’API doivent tous répondre sur `127.0.0.1` avec des ports explicites. Le test refuse les autres origines avant de commencer.
+
+| Surface | Origine CI | Usage |
+| --- | --- | --- |
+| Zeat | `http://127.0.0.1:3010` | Vitrine restaurant et transfert vers le portail professionnel |
+| Gvoyage | `http://127.0.0.1:3014` | Vitrine voyage, fiche trajet et checkout public |
+| Portail | `http://127.0.0.1:3001` | Formulaire d’inscription entreprise |
+| Tableau de bord | `http://127.0.0.1:3000` | Écran de connexion professionnel |
+| API | `http://127.0.0.1:8000` | Opérations métier et vérification des réponses |
+| Mailpit | `http://127.0.0.1:8025` | Réception du véritable OTP, sans boîte externe |
+
+Après chaque CTA réel, le test soumet une inscription neuve avec le pack de la verticale, vérifie le code OTP reçu dans Mailpit, et exige l’ouverture de la session. L’écriture est limitée aux deux routes de formulaire locales et à la réservation Gvoyage. Le scénario Zeat appelle ensuite uniquement les routes d’authentification, de caisse, de commande et de cuisine sur l’API loopback; toutes les mutations vers d’autres hôtes ou routes sont refusées.
+
+## Données synthétiques
+
+- `php artisan pilot:seed resto` crée le tenant de recette `resto-pilot-001`, les établissements `BR-CENTRE` et `BR-NORD`, le catalogue et les comptes UAT. Le mot de passe documenté est réservé aux environnements de test.
+- `php artisan e2e:travel-marketplace-fixture seed` crée un tenant Gvoyage isolé, un trajet publié à venir, ses tarifs, ses sièges et le jeton public nécessaire à l’opt-in marketplace. Cette commande échoue hors des environnements locaux/test et sur le tier de production.
+- Le workflow détruit le service PostgreSQL à la fin du job. Aucune donnée de recette n’est créée sur un service persistant.
+
+## Assertions métier
+
+### Zeat
+
+1. La vitrine rend son identité et son vrai CTA. L’inscription `restaurant` issue de ce CTA crée un compte neuf; le vrai OTP Mailpit est vérifié et la session doit être établie.
+2. Le compte UAT isolé ouvre ou reprend une caisse sur `BR-CENTRE`.
+3. Le test crée une commande à emporter avec un produit disponible, l’envoie et la fait prendre en charge par la cuisine.
+4. La file de `BR-CENTRE` contient cette commande. La file de `BR-NORD` ne la contient pas (ou refuse l’accès à cet établissement).
+
+### Gvoyage
+
+1. La vitrine rend son identité et son vrai CTA. L’inscription `travelagency` issue de ce CTA crée un compte neuf; le vrai OTP Mailpit est vérifié et la session doit être établie.
+2. La fiche du trajet synthétique ouvre le checkout par son vrai lien.
+3. Le navigateur envoie une réservation avec les tarifs et l’inventaire renvoyés par l’API marketplace.
+4. Le workflow relit la référence dans PostgreSQL et vérifie que la réservation appartient au trajet attendu et qu’un siège est réservé pour chaque passager.
+
+Le rapport Playwright et les traces en échec sont conservés dans l’artefact `isolated-pro-handoff-playwright-report`. Un résultat manquant, ignoré, un faux HTTP 200 sans commande ou réservation créée, ou une route réseau non autorisée fait échouer le job.
+
+## Exécution locale
+
+Utiliser une base PostgreSQL jetable et les mêmes six origines locales. Ne pas lancer ces tests avec une adresse Render, Vercel ou de production. Depuis `front/web`, la recette métier se lance avec :
+
+```sh
+npx playwright test --config=playwright.isolated-pro-handoff.config.ts
+```
+
+Variables requises : `E2E_HANDOFF_RESTAURANT_ORIGIN`, `E2E_HANDOFF_TRAVEL_ORIGIN`, `E2E_HANDOFF_PORTAL_ORIGIN`, `E2E_HANDOFF_DASHBOARD_ORIGIN`, `E2E_HANDOFF_API_ORIGIN`, `E2E_HANDOFF_MAILPIT_ORIGIN`, `E2E_GVOYAGE_TRIP_ID` et `E2E_GVOYAGE_BOOKING_REPORT`.
+
+## Critère de clôture
+
+Le run CI doit réussir sur le SHA final et être rejoué une seconde fois sur ce même SHA. Le funnel #5146 et les deux inscriptions verticales consomment la limitation d’essai réelle; le workflow vide uniquement le cache de limitation éphémère entre les suites, sans modifier le seuil applicatif.

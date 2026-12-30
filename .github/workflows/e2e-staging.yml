@@ -378,24 +378,9 @@ jobs:
           BASE_URL: ${{ github.event.inputs.web_staging_url || env.DEFAULT_WEB_STAGING_URL }}
         run: npx playwright test e2e/staging-smoke.spec.ts --project=chromium
 
-      # Issue #5146 : E2E funnel prospect (vitrine → signup → trial →
-      # dashboard) contre staging/prod. Config dédiée
-      # playwright.staging-funnel.config.ts (expect.timeout 15 s, poll
-      # /trial/status jusqu'à 180 s, retries 0 à cause du throttle
-      # `throttle:5,15` sur /trial/signup). E2E_API_URL = API Laravel
-      # (obligatoire — le repli en dur du spec a été retiré, #7963) ;
-      # E2E_MAILCATCHER_URL = boîte de test
-      # Mailpit/MailHog (optionnelle : sans elle, US1.2/US3 sont skippés).
-      # Fail-closed conservé : pas de continue-on-error — un échec de test
-      # rend le run rouge (garde #1833, aucun faux vert).
-      - name: Run Playwright funnel prospect E2E (issue #5146)
-        working-directory: front/web
-        env:
-          CI: true
-          BASE_URL: ${{ github.event.inputs.web_staging_url || env.DEFAULT_WEB_STAGING_URL }}
-          E2E_API_URL: ${{ github.event.inputs.staging_url || env.DEFAULT_STAGING_URL }}
-          E2E_MAILCATCHER_URL: ${{ vars.E2E_MAILCATCHER_URL }}
-        run: npx playwright test e2e/funnel.spec.ts --project=chromium --config=playwright.staging-funnel.config.ts
+      # Le funnel crée des comptes et employés ; il s'exécute dans
+      # e2e-isolated.yml avec PostgreSQL et Mailpit éphémères. Ce workflow
+      # conserve uniquement les smokes publics en lecture seule.
 
       - name: Upload Playwright report
         if: always()

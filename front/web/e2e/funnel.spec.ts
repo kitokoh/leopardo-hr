@@ -8,36 +8,34 @@ import { expect, test, type APIRequestContext, type BrowserContext, type Page } 
  * (e2e-isolated.yml), aucun E2E mobile ici — cf.
  * `.specify/features/e2e-funnel-prospect/spec.md` (§Non-objectifs).
  *
- * Cible : staging/prod (workflow `e2e-staging.yml`, job `e2e-web-vitrine`).
- *   - BASE_URL        = vitrine Next.js/Vercel (config Playwright) ;
- *   - E2E_API_URL     = API Laravel/Render (défaut : prod) ;
- *   - E2E_MAILCATCHER_URL = boîte de test Mailpit/MailHog (optionnel).
+ * Les scénarios de ce fichier créent des comptes et employés. Ils ne sont
+ * activés que dans `e2e-isolated.yml`, sur une vitrine/API loopback et une
+ * boîte Mailpit éphémère. Le workflow de smokes publics reste en lecture seule.
+ *   - BASE_URL        = vitrine Next.js loopback ;
+ *   - E2E_API_URL     = API Laravel loopback ;
+ *   - E2E_MAILCATCHER_URL = Mailpit loopback.
  *
  * Dépendances backend documentées (spec §Dépendances) :
  *   - #5161 (guided trial → `failed`) : FIXÉ sur main (merge 595fbd5,
- *     2026-08-20) → US1 est ACTIF et verrouille le contrat.
- *   - #5162 (signup OTP → 503) : NON fixé au 2026-08-20 → les scénarios US2
- *     sont en `test.skip` documenté. Activation : supprimer la ligne
- *     `test.skip(true, ...)` du describe US2 dès la fermeture de #5162
- *     (le test redevient rouge tant que le fix n'est pas déployé — c'est
- *     voulu, il verrouille le contrat, spec §Dépendances).
+ *     2026-08-20) → US1.2 verrouille le contrat guidé API.
+ *   - #5162 (signup OTP → 503) : l'issue est close. US2 est exécuté par le
+ *     workflow isolé uniquement (`E2E_ENABLE_ISOLATED_FUNNEL=true`) afin de
+ *     prouver la livraison réelle de l'OTP sans écrire dans un service public.
  *   - #4947 (`password_hash` NOT NULL, création employé/import) : fixé sur
  *     main → US3 verrouille le contrat (201 + listable + rapport d'import).
  *
- * Boîte de test : sans `E2E_MAILCATCHER_URL`, le magic link et l'OTP partent
- * par email réel → US1.2 (magic link → dashboard) et US3 (session tenant)
- * sont skippés proprement. Avec le mail catcher (CI/staging uniquement,
- * jamais en prod — spec FR-2), ils s'activent automatiquement.
+ * Ce fichier échoue sans `E2E_ENABLE_ISOLATED_FUNNEL=true`. Avec l'opt-in,
+ * vitrine, API et Mailpit doivent tous être loopback ; le magic link et l'OTP
+ * sont lus dans Mailpit, jamais envoyés à une adresse réelle.
  *
  * Budget API : `/trial/signup` est sous `throttle:5,15` (5 signups / 15 min
- * / IP, AppServiceProvider). La suite consomme au plus 3 signups par run
- * (4 quand US2 est activé) ; les retries Playwright sont désactivées dans
- * `playwright.staging-funnel.config.ts` pour ne jamais dépasser la limite.
+ * / IP, AppServiceProvider). La suite consomme exactement 5 signups : US1,
+ * US1.2, deux cas US2 et un tenant partagé pour US3. Playwright garde un
+ * worker et zéro retry ; ne pas dépasser cette borne ni relever le throttle.
  */
 
-// #7963 : plus AUCUN repli en dur vers le backend dev Render — E2E_API_URL
-// est obligatoire (e2e-staging.yml la pose toujours via DEFAULT_STAGING_URL
-// ou l'input staging_url). À défaut, échec explicite au chargement.
+// #7963/#10645 : aucune cible API par défaut ; l'environnement isolé doit
+// fournir explicitement son URL loopback. À défaut, échec explicite.
 if (!process.env.E2E_API_URL) {
   throw new Error(
     'E2E_API_URL absente : la suite funnel exige une cible API explicite ' +
@@ -47,10 +45,31 @@ if (!process.env.E2E_API_URL) {
 const API_BASE_URL = process.env.E2E_API_URL.replace(/\/+$/, '');
 const API_V1_URL = API_BASE_URL.endsWith('/api/v1') ? API_BASE_URL : `${API_BASE_URL}/api/v1`;
 const MAILCATCHER_URL = (process.env.E2E_MAILCATCHER_URL || '').replace(/\/+$/, '');
-const hasMailcatcher = MAILCATCHER_URL !== '';
+const isolatedFunnelEnabled = process.env.E2E_ENABLE_ISOLATED_FUNNEL === 'true';
 
-// Cible produit : `ready` en < 2 min (120 s) ; tolérance CI cold start
-// Render free tier : 3 min (180 s) — spec US1 scénario 1.
+function isLoopbackUrl(value: string): boolean {
+  const hostname = new URL(value).hostname.toLowerCase();
+  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]' || hostname === '::1';
+}
+
+// #10645 : tout ce fichier crée des comptes, demandes ou employés. Échec
+// fermé : l'opt-in ne permet jamais une écriture vers une cible distante.
+if (!isolatedFunnelEnabled) {
+  throw new Error('[funnel E2E] opt-in requis : E2E_ENABLE_ISOLATED_FUNNEL=true');
+}
+if (isolatedFunnelEnabled) {
+  for (const [label, target] of [
+    ['BASE_URL', process.env.BASE_URL || 'http://localhost:3000'],
+    ['E2E_API_URL', API_V1_URL],
+    ['E2E_MAILCATCHER_URL', MAILCATCHER_URL],
+  ] as const) {
+    if (!target || !isLoopbackUrl(target)) {
+      throw new Error(`[funnel E2E] ${label} doit être loopback pour les scénarios avec écriture`);
+    }
+  }
+}
+
+// Cible produit : `ready` en < 2 min (120 s) ; tolérance CI : 3 min (180 s).
 const TRIAL_READY_TARGET_MS = 120_000;
 const TRIAL_READY_TOLERANCE_MS = 180_000;
 // Cadence de polling documentée (~1 req / 5 s, throttle `trial-status` 60/min).
@@ -103,7 +122,7 @@ async function fetchTrialStatus(
 
 /**
  * Poll `GET /trial/status` jusqu'à `ready` (login_url) ou `failed`.
- * Spec US1 scénario 3 — « pas de faux vert » : un statut `failed` fait
+ * Spec US1.2 scénario 3 — « pas de faux vert » : un statut `failed` fait
  * échouer le test avec le message API dans les logs.
  */
 async function pollTrialUntilReady(
@@ -122,26 +141,25 @@ async function pollTrialUntilReady(
       }
       if (status.status === 'failed') {
         throw new Error(
-          `[US1] provisioning trial FAILED (issue #5161) : ${status.message ?? 'statut failed sans message API'}`,
+          `[US1.2] provisioning trial FAILED (issue #5161) : ${status.message ?? 'statut failed sans message API'}`,
         );
       }
     }
     await new Promise((resolve) => setTimeout(resolve, TRIAL_POLL_INTERVAL_MS));
   }
   throw new Error(
-    `[US1] provisioning ni ready ni failed après ${Math.round(timeoutMs / 1000)} s ` +
+    `[US1.2] provisioning ni ready ni failed après ${Math.round(timeoutMs / 1000)} s ` +
       `(dernier statut : ${lastStatus}) — consulter les logs API (trial.provisioning*)`,
   );
 }
 
-/**
- * US1 — signup guided via la VRAIE vitrine (`/signup`, proxy same-origin
- * `/api/forms/signup`). Le provisioning_token est capturé dans la RÉPONSE du
- * proxy (déterministe, indépendant du build déployé : la persistance
- * sessionStorage `lp_trial_provisioning_token` n'existe que depuis #2469,
- * un build antérieur ne la pose pas).
- */
-async function guidedSignupViaVitrine(page: Page, email: string, _company: string): Promise<string> {
+/** US1 — inscription réelle du formulaire public, OTP Mailpit, session dashboard. */
+async function verifiedSignupViaVitrine(
+  page: Page,
+  request: APIRequestContext,
+  email: string,
+): Promise<number> {
+  const startedAt = Date.now();
   await page.goto('/signup?plan=pilot', { waitUntil: 'domcontentloaded' });
 
   // #7249 — le tunnel s'ouvre directement sur le formulaire (l'écran
@@ -167,28 +185,57 @@ async function guidedSignupViaVitrine(page: Page, email: string, _company: strin
   // submit : on cible le formulaire de signup via son champ email (:has).
   await page.locator('form:has(input[name="email"]) button[type="submit"]').click();
 
-  const res = await signupResponse;
-  if (res.status() === 429) {
+  const signup = await signupResponse;
+  if (signup.status() === 429) {
     throw new Error(
-      '[US1] /api/forms/signup → 429 RATE_LIMIT_EXCEEDED (limiteur proxy 5/15 min par IP) — relancer plus tard',
+      '[US1] /api/forms/signup → 429 RATE_LIMIT_EXCEEDED (limiteur proxy 5/15 min par IP)',
     );
   }
-  if (res.status() !== 200) {
-    throw new Error(`[US1] /api/forms/signup → ${res.status()} : ${(await res.text()).slice(0, 300)}`);
+  if (signup.status() !== 200) {
+    throw new Error(`[US1] /api/forms/signup → ${signup.status()} : ${(await signup.text()).slice(0, 300)}`);
   }
-  const payload = (await res.json()) as {
+  const payload = (await signup.json()) as {
     success?: boolean;
-    provisioned?: boolean;
-    data?: { provisioning_token?: unknown };
+    data?: { status?: string };
   };
-  const token = payload.data?.provisioning_token;
-  if (!payload.success || typeof token !== 'string') {
-    throw new Error(
-      '[US1] /api/forms/signup sans provisioning_token ' +
-        `(repli « contact sous 24h » ? backend indisponible ?) : ${JSON.stringify(payload).slice(0, 300)}`,
+  expect(payload.success).toBe(true);
+  expect(payload.data?.status, 'le formulaire public doit lancer le vrai parcours OTP').toBe('pending_verification');
+  await expect(page.getByRole('group').locator('input')).toHaveCount(6);
+
+  const messages = await waitForInbox(request, email, 90_000);
+  const candidates = collectOtpCandidates(messages);
+  expect(candidates.length, `un OTP réel doit être reçu (emails : ${messages.length})`).toBeGreaterThan(0);
+
+  let verified = false;
+  for (const code of candidates) {
+    const inputs = page.getByRole('group').locator('input');
+    for (let index = 0; index < code.length; index += 1) {
+      await inputs.nth(index).fill(code[index]);
+    }
+    const verification = page.waitForResponse(
+      (response) => response.request().method() === 'POST' && response.url().includes('/api/forms/verify'),
+      { timeout: 45_000 },
     );
+    await page.getByRole('button', { name: /vérifier et créer mon espace/i }).click();
+    const response = await verification;
+    if (response.status() === 201) {
+      const verifiedPayload = (await response.json()) as {
+        success?: boolean;
+        data?: { sessionEstablished?: boolean };
+      };
+      expect(verifiedPayload.success).toBe(true);
+      expect(verifiedPayload.data?.sessionEstablished).toBe(true);
+      verified = true;
+      break;
+    }
+    if (response.status() >= 500) {
+      throw new Error(`[US1] /api/forms/verify → ${response.status()} : ${(await response.text()).slice(0, 300)}`);
+    }
   }
-  return token;
+  expect(verified, 'le code reçu doit créer le compte et établir la session').toBe(true);
+  await page.waitForURL((url) => url.pathname === '/dashboard', { timeout: 30_000 });
+  await expect(page.locator('body')).toBeVisible();
+  return Date.now() - startedAt;
 }
 
 /** US1.2/US3 — signup guided direct API (contourne le formulaire vitrine). */
@@ -211,7 +258,7 @@ async function guidedSignupViaApi(
     timeout: 20_000,
   });
   if (res.status() !== 200) {
-    throw new Error(`[US1] POST /trial/signup (guided) → ${res.status()} : ${await res.text()}`);
+    throw new Error(`[US1.2] POST /trial/signup (guided) → ${res.status()} : ${await res.text()}`);
   }
   const payload = (await res.json()) as { success?: boolean; data?: { provisioning_token?: unknown } };
   const token = payload.data?.provisioning_token;
@@ -339,46 +386,41 @@ async function sessionApiHeaders(context: BrowserContext): Promise<Record<string
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// US1 — Parcours guided complet (P0)
+// US1 — Inscription publique vérifiée (P0)
 // ═════════════════════════════════════════════════════════════════════════════
-test.describe('US1 — Parcours guided complet (P0)', () => {
-  test('signup vitrine → provisioning → ready (cible < 2 min, tolérance CI 3 min) + login_url sans 5xx', async ({
+test.describe('US1 — Inscription publique vérifiée (P0)', () => {
+  test('signup vitrine → OTP Mailpit → session dashboard (cible < 2 min, tolérance CI 3 min)', async ({
     page,
     request,
   }) => {
-    // Signup (≤ 90 s cold start) + poll (≤ 180 s) + login_url : budget 300 s.
+    // Inscription (≤ 90 s cold start) + OTP Mailpit + provision : budget 300 s.
     test.setTimeout(300_000);
 
-    const email = uniqueEmail('guided');
-    const company = uniqueCompany('E2E Prospect Guided');
+    const email = uniqueEmail('public');
 
-    // Scénario 1 : le prospect soumet le formulaire vitrine (company, email,
-    // pays DZ) → provisioning_token → statut `ready` avec `login_url`.
-    const token = await guidedSignupViaVitrine(page, email, company);
-    const { loginUrl, elapsedMs } = await pollTrialUntilReady(request, token);
+    // Le runtime isolé ne dispose pas d’une géolocalisation de bordure. Le
+    // test injecte l’en-tête Cloudflare que l’hébergement fournit en réel,
+    // afin de vérifier le formulaire et le provisioning sans faux 422 pays.
+    await page.route('**/api/forms/signup', async (route) => {
+      const headers = await route.request().allHeaders();
+      await route.continue({ headers: { ...headers, 'cf-ipcountry': 'CM' } });
+    });
 
-    // Assertion du contrat produit : ready en < 2 min, tolérance CI 3 min
-    // (cold start Render free tier 30-60 s, spec US1 scénario 1).
+    // Le formulaire livré est self-service : il soumet l’adresse, lit le vrai
+    // OTP de Mailpit, le valide et attend la session créée par l’API.
+    const elapsedMs = await verifiedSignupViaVitrine(page, request, email);
+
+    // Assertion du contrat produit : compte prêt en < 2 min, tolérance CI 3 min.
     console.log(
-      `[US1] provisioning ready en ${Math.round(elapsedMs / 1000)} s ` +
+      `[US1] compte et session prêts en ${Math.round(elapsedMs / 1000)} s ` +
         `(cible < ${TRIAL_READY_TARGET_MS / 1000} s, tolérance CI ${TRIAL_READY_TOLERANCE_MS / 1000} s)`,
     );
-    expect(elapsedMs, 'ready doit arriver dans la tolérance CI (180 s)').toBeLessThan(TRIAL_READY_TOLERANCE_MS);
-
-    expect(loginUrl, 'un login_url doit être retourné à l\'état ready (spec US1)').toBeTruthy();
-
-    // Scénario 2 : le prospect ouvre le login_url (relatif, résolu sur la
-    // vitrine via baseURL) → aucune erreur 5xx, page d'accès affichée.
-    const loginResponse = await page.goto(loginUrl as string, { waitUntil: 'domcontentloaded' });
-    expect(loginResponse?.status() ?? 0, `login_url → HTTP ${loginResponse?.status()} (attendu < 500)`).toBeLessThan(
-      500,
+    expect(elapsedMs, 'le compte vérifié doit être prêt dans la tolérance CI (180 s)').toBeLessThan(
+      TRIAL_READY_TOLERANCE_MS,
     );
-    await expect(page).toHaveURL(/\/auth\/login/);
-    await expect(page.locator('body')).toBeVisible({ timeout: 15_000 });
   });
 
   test('magic link reçu par email → dashboard sans 5xx (boîte de test requise)', async ({ page, request }) => {
-    test.skip(!hasMailcatcher, 'magic link envoyé par email réel — nécessite E2E_MAILCATCHER_URL (Mailpit/MailHog)');
     test.setTimeout(300_000);
 
     const email = uniqueEmail('guided-magic');
@@ -401,14 +443,7 @@ test.describe('US1 — Parcours guided complet (P0)', () => {
 // US2 — Parcours self-service OTP (P1)
 // ═════════════════════════════════════════════════════════════════════════════
 test.describe('US2 — Parcours self-service OTP (P1)', () => {
-  // #5162 : le signup OTP répond 503 en prod tant que le fix n'est pas déployé
-  // (QA prod 2026-08-19 : « trial OTP -> 503 »). Les deux scénarios US2
-  // verrouillent ce contrat → activés en supprimant la ligne ci-dessous dès la
-  // fermeture de #5162 (spec §Dépendances : tests rouges tant que non fixé).
-  test.skip(true, 'OTP → 503 (issue #5162) non fixée au 2026-08-20 — supprimer ce test.skip quand #5162 est fermée');
-
   test('signup self_service → pas de 503 ; OTP récupéré en boîte de test → verify 201', async ({ request }) => {
-    test.skip(!hasMailcatcher, 'OTP envoyé par email réel — nécessite E2E_MAILCATCHER_URL pour US2 complet');
     test.setTimeout(120_000);
 
     const email = uniqueEmail('selfservice');
@@ -429,7 +464,7 @@ test.describe('US2 — Parcours self-service OTP (P1)', () => {
       timeout: 20_000,
     });
     if (signupRes.status() === 503) {
-      throw new Error('[US2] signup self_service → 503 (issue #5162 non corrigée) — contrat OTP non verrouillé');
+      throw new Error('[US2] signup self_service → 503 — contrat OTP violé');
     }
     expect(signupRes.status()).toBe(200);
     const signupPayload = (await signupRes.json()) as { data?: { status?: string } };
@@ -491,10 +526,15 @@ test.describe('US2 — Parcours self-service OTP (P1)', () => {
     });
     expect(signupRes.status(), `signup self_service → ${signupRes.status()} (attendu 200, #5162)`).toBe(200);
 
+    const messages = await waitForInbox(request, email, 90_000);
+    const candidates = collectOtpCandidates(messages);
+    expect(candidates.length, 'un OTP réel doit avoir été livré avant de tester le code invalide').toBeGreaterThan(0);
+    const invalidCode = candidates[0] === '000000' ? '000001' : '000000';
+
     // Scénario 2 : code erroné → erreur 4xx structurée et localisée, jamais 500.
     const verifyRes = await request.post(`${API_V1_URL}/trial/verify`, {
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-      data: { email, code: '000000' },
+      data: { email, code: invalidCode },
       timeout: 30_000,
     });
     expect(verifyRes.status(), `verify code invalide → ${verifyRes.status()} (attendu 4xx, jamais 500)`).toBeLessThan(500);
@@ -510,107 +550,86 @@ test.describe('US2 — Parcours self-service OTP (P1)', () => {
 // US3 — Création d'employé sur le tenant provisionné (P1, régression #4947)
 // ═════════════════════════════════════════════════════════════════════════════
 test.describe('US3 — Création d\'employé sur le tenant provisionné (P1)', () => {
-  // Session du tenant provisionné obtenue via le magic link (email) : ces
-  // scénarios nécessitent le mail catcher (FR-3, spec §Dépendances).
-  test.skip(!hasMailcatcher, 'session tenant par magic link (email réel) — nécessite E2E_MAILCATCHER_URL');
+  // Session du tenant provisionné obtenue via le magic link dans Mailpit.
 
-  test('POST /api/v1/employees avec password → 201 et employé listable (régression #4947)', async ({
-    page,
-    context,
-  }) => {
+  test('créer, inviter et importer des employés sur un tenant partagé (régression #4947)', async ({ page, context }) => {
     test.setTimeout(300_000);
 
     await establishTenantSession(page, context, uniqueEmail('us3-tenant'), uniqueCompany('E2E Tenant US3'));
     const headers = await sessionApiHeaders(context);
 
-    // Scénario 1 : création avec password → 201 (pas de 500 password_hash).
-    const employeeEmail = uniqueEmail('employee');
-    const createRes = await context.request.post(`${API_V1_URL}/employees`, {
-      headers,
-      data: {
-        first_name: 'Amine',
-        last_name: 'Benali',
-        email: employeeEmail,
-        password: 'E2e-Password-2026!',
-        role: 'employee',
-        contract_type: 'CDI',
-      },
-      timeout: 30_000,
+    await test.step('créer un employé avec mot de passe et le relire', async () => {
+      const employeeEmail = uniqueEmail('employee');
+      const createRes = await context.request.post(`${API_V1_URL}/employees`, {
+        headers,
+        data: {
+          first_name: 'Amine',
+          last_name: 'Benali',
+          email: employeeEmail,
+          password: 'E2e-Password-2026!',
+          role: 'employee',
+          contract_type: 'CDI',
+        },
+        timeout: 30_000,
+      });
+      if (createRes.status() !== 201) {
+        throw new Error(`[US3] POST /employees → ${createRes.status()} : ${await createRes.text()}`);
+      }
+      const created = (await createRes.json()) as { data?: { id?: unknown; email?: string } };
+      expect(created.data?.id, 'l\'employé créé doit exposer un id').toBeTruthy();
+      expect(created.data?.email).toBe(employeeEmail);
+
+      const listRes = await context.request.get(`${API_V1_URL}/employees?per_page=100`, { headers });
+      expect(listRes.status()).toBe(200);
+      const listPayload = (await listRes.json()) as { data?: Array<{ email?: string }> };
+      expect((listPayload.data ?? []).map((employee) => employee.email)).toContain(employeeEmail);
     });
-    if (createRes.status() !== 201) {
-      throw new Error(`[US3] POST /employees → ${createRes.status()} : ${await createRes.text()}`);
-    }
-    const created = (await createRes.json()) as { data?: { id?: unknown; email?: string } };
-    expect(created.data?.id, 'l\'employé créé doit exposer un id').toBeTruthy();
-    expect(created.data?.email).toBe(employeeEmail);
 
-    // L'employé est listable (GET /employees, tenant de session).
-    const listRes = await context.request.get(`${API_V1_URL}/employees?per_page=100`, { headers });
-    expect(listRes.status()).toBe(200);
-    const listPayload = (await listRes.json()) as { data?: Array<{ email?: string }> };
-    const emails = (listPayload.data ?? []).map((employee) => employee.email);
-    expect(emails, 'l\'employé créé doit apparaître dans la liste du tenant').toContain(employeeEmail);
-  });
-
-  test('POST /api/v1/employees sans password + send_invitation=true → 201, jamais 500', async ({
-    page,
-    context,
-  }) => {
-    test.setTimeout(300_000);
-
-    await establishTenantSession(page, context, uniqueEmail('us3-invite'), uniqueCompany('E2E Tenant Invite'));
-    const headers = await sessionApiHeaders(context);
-
-    // Scénario 2 : pas de password mais invitation planifiée → 201.
-    const employeeEmail = uniqueEmail('employee-invite');
-    const createRes = await context.request.post(`${API_V1_URL}/employees`, {
-      headers,
-      data: {
-        first_name: 'Kenza',
-        last_name: 'Meziane',
-        email: employeeEmail,
-        send_invitation: true,
-        contract_type: 'CDI',
-      },
-      timeout: 30_000,
+    await test.step('créer un employé par invitation sans mot de passe', async () => {
+      const employeeEmail = uniqueEmail('employee-invite');
+      const createRes = await context.request.post(`${API_V1_URL}/employees`, {
+        headers,
+        data: {
+          first_name: 'Kenza',
+          last_name: 'Meziane',
+          email: employeeEmail,
+          send_invitation: true,
+          contract_type: 'CDI',
+        },
+        timeout: 30_000,
+      });
+      if (createRes.status() !== 201) {
+        throw new Error(`[US3] POST /employees (invitation) → ${createRes.status()} : ${await createRes.text()}`);
+      }
+      const created = (await createRes.json()) as { data?: { id?: unknown } };
+      expect(created.data?.id, 'l\'employé invité doit être créé (201)').toBeTruthy();
     });
-    if (createRes.status() !== 201) {
-      throw new Error(`[US3] POST /employees (invitation) → ${createRes.status()} : ${await createRes.text()}`);
-    }
-    const created = (await createRes.json()) as { data?: { id?: unknown } };
-    expect(created.data?.id, 'l\'employé invité doit être créé (201)').toBeTruthy();
-  });
 
-  test('import CSV valide → rapport ligne par ligne (imported/skipped/errors)', async ({ page, context }) => {
-    test.setTimeout(300_000);
+    await test.step('importer deux employés et vérifier le rapport ligne par ligne', async () => {
+      const firstEmail = uniqueEmail('import-a');
+      const secondEmail = uniqueEmail('import-b');
+      const csv = [
+        'first_name,last_name,email',
+        `Sofia,Benkhelifa,${firstEmail}`,
+        `Riad,Boumediene,${secondEmail}`,
+      ].join('\n');
 
-    await establishTenantSession(page, context, uniqueEmail('us3-import'), uniqueCompany('E2E Tenant Import'));
-    const headers = await sessionApiHeaders(context);
-
-    // Scénario 3 : import CSV (colonnes canoniques du template) → 201 + rapport.
-    const firstEmail = uniqueEmail('import-a');
-    const secondEmail = uniqueEmail('import-b');
-    const csv = [
-      'first_name,last_name,email',
-      `Sofia,Benkhelifa,${firstEmail}`,
-      `Riad,Boumediene,${secondEmail}`,
-    ].join('\n');
-
-    const importRes = await context.request.post(`${API_V1_URL}/employees/import`, {
-      headers: { Accept: 'application/json' },
-      multipart: {
-        file: { name: 'employes.csv', mimeType: 'text/csv', buffer: Buffer.from(csv, 'utf8') },
-      },
-      timeout: 30_000,
+      const importRes = await context.request.post(`${API_V1_URL}/employees/import`, {
+        headers: { Accept: 'application/json' },
+        multipart: {
+          file: { name: 'employes.csv', mimeType: 'text/csv', buffer: Buffer.from(csv, 'utf8') },
+        },
+        timeout: 30_000,
+      });
+      if (importRes.status() !== 201) {
+        throw new Error(`[US3] POST /employees/import → ${importRes.status()} : ${await importRes.text()}`);
+      }
+      const report = (await importRes.json()) as {
+        data?: { imported?: number; skipped?: number; errors?: unknown[] };
+      };
+      expect(report.data?.imported, 'les 2 lignes valides doivent être importées').toBe(2);
+      expect(report.data?.skipped).toBe(0);
+      expect(report.data?.errors).toHaveLength(0);
     });
-    if (importRes.status() !== 201) {
-      throw new Error(`[US3] POST /employees/import → ${importRes.status()} : ${await importRes.text()}`);
-    }
-    const report = (await importRes.json()) as {
-      data?: { imported?: number; skipped?: number; errors?: unknown[] };
-    };
-    expect(report.data?.imported, 'les 2 lignes valides doivent être importées').toBe(2);
-    expect(report.data?.skipped).toBe(0);
-    expect(report.data?.errors).toHaveLength(0);
   });
 });

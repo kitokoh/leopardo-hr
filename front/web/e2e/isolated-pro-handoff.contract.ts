@@ -1,4 +1,7 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+
+import { expect, test, type APIRequestContext, type BrowserContext, type Locator, type Page } from '@playwright/test';
 
 function localOrigin(name: string): string {
   const raw = process.env[name];
@@ -16,11 +19,21 @@ const endpoints = {
   travel: localOrigin('E2E_HANDOFF_TRAVEL_ORIGIN'),
   signup: localOrigin('E2E_HANDOFF_PORTAL_ORIGIN'),
   login: localOrigin('E2E_HANDOFF_DASHBOARD_ORIGIN'),
+  api: localOrigin('E2E_HANDOFF_API_ORIGIN'),
+  mailpit: localOrigin('E2E_HANDOFF_MAILPIT_ORIGIN'),
 };
 const origins = new Set(Object.values(endpoints));
-if (origins.size !== 4) {
-  throw new Error('Quatre origines locales distinctes sont requises (vitrines, portail, dashboard).');
+if (origins.size !== 6) {
+  throw new Error('Six origines locales distinctes sont requises (deux vitrines, portail, dashboard, API, Mailpit).');
 }
+
+const travelTripId = Number(process.env.E2E_GVOYAGE_TRIP_ID);
+if (!Number.isSafeInteger(travelTripId) || travelTripId <= 0) {
+  throw new Error('E2E_GVOYAGE_TRIP_ID doit désigner le trajet synthétique semé dans la base isolée.');
+}
+const bookingReportPath = resolve(
+  process.env.E2E_GVOYAGE_BOOKING_REPORT ?? 'test-results/gvoyage-booking.json',
+);
 
 function checkTarget(url: URL, origin: string, path: string, expected: Record<string, string>) {
   expect(url.origin).toBe(origin);
@@ -28,6 +41,110 @@ function checkTarget(url: URL, origin: string, path: string, expected: Record<st
   for (const [name, value] of Object.entries(expected)) {
     expect(url.searchParams.getAll(name), `paramètre ${name}`).toEqual([value]);
   }
+}
+
+async function waitForSignupOtp(
+  request: APIRequestContext,
+  email: string,
+): Promise<string> {
+  const deadline = Date.now() + 90_000;
+
+  while (Date.now() < deadline) {
+    const response = await request.get(`${endpoints.mailpit}/api/v1/messages`, {
+      timeout: 10_000,
+      maxRedirects: 0,
+    });
+    expect(response.ok(), 'Mailpit isolé doit rester joignable').toBeTruthy();
+    const payload = (await response.json()) as {
+      messages?: Array<Record<string, unknown>>;
+      items?: Array<Record<string, unknown>>;
+    };
+
+    for (const message of payload.messages ?? payload.items ?? []) {
+      const rawRecipients = message.To ?? message.to;
+      const recipients = Array.isArray(rawRecipients)
+        ? rawRecipients.map((recipient) => {
+          if (typeof recipient === 'string') return recipient;
+          if (typeof recipient !== 'object' || recipient === null) return '';
+          const record = recipient as Record<string, unknown>;
+          if (typeof record.Address === 'string') return record.Address;
+          if (typeof record.address === 'string') return record.address;
+          const mailbox = record.Mailbox ?? record.mailbox;
+          const domain = record.Domain ?? record.domain;
+          return typeof mailbox === 'string' && typeof domain === 'string' ? `${mailbox}@${domain}` : '';
+        })
+        : [];
+      if (!recipients.some((recipient) => recipient.toLowerCase() === email.toLowerCase())) continue;
+
+      const body = [message.Subject, message.subject, message.Text, message.text, message.HTML, message.html]
+        .filter((part): part is string => typeof part === 'string')
+        .join('\n')
+        .replace(/<[^>]+>/g, ' ');
+      const code = body.match(/\b\d{6}\b/)?.[0];
+      if (code) return code;
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+  }
+
+  throw new Error('Le vrai code OTP du compte de recette n’est pas arrivé dans Mailpit en 90 s.');
+}
+
+async function createAccountFromRealCta(page: Page, context: BrowserContext, solution: string) {
+  const email = `e2e.${solution}.${Date.now()}.${Math.random().toString(36).slice(2, 7)}@example.test`;
+  await page.locator('input[name="email"]').fill(email);
+  await page.locator('#agreeToTerms').check();
+
+  const submitSignup = async () => {
+    const responsePromise = page.waitForResponse((response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).origin === endpoints.signup &&
+      new URL(response.url()).pathname === '/api/forms/signup',
+    );
+    await page.locator('form:has(input[name="email"]) button[type="submit"]').click();
+    return responsePromise;
+  };
+
+  let signupResponse = await submitSignup();
+  if (signupResponse.status() === 422) {
+    const countryPayload = (await signupResponse.json()) as { error?: string };
+    expect(countryPayload.error, 'le formulaire doit demander le pays si la cible loopback ne peut pas le détecter')
+      .toBe('COUNTRY_REQUIRED');
+    const country = page.locator('select').first();
+    await expect(country).toBeVisible();
+    await country.selectOption('CM');
+    signupResponse = await submitSignup();
+  }
+  expect(signupResponse.status(), 'le formulaire du CTA doit soumettre l’inscription réelle').toBe(200);
+  const signupPayload = (await signupResponse.json()) as {
+    success?: boolean;
+    data?: { status?: string };
+  };
+  expect(signupPayload.success).toBe(true);
+  expect(signupPayload.data?.status, 'le parcours doit réellement demander le code e-mail').toBe('pending_verification');
+  await expect(page.getByRole('group').locator('input')).toHaveCount(6);
+
+  const otp = await waitForSignupOtp(context.request, email);
+  const inputs = page.getByRole('group').locator('input');
+  for (let index = 0; index < otp.length; index += 1) {
+    await inputs.nth(index).fill(otp[index]);
+  }
+
+  const verifyResponsePromise = page.waitForResponse((response) =>
+    response.request().method() === 'POST' &&
+    new URL(response.url()).origin === endpoints.signup &&
+    new URL(response.url()).pathname === '/api/forms/verify',
+  );
+  await page.getByRole('button', { name: 'Vérifier et créer mon espace' }).click();
+  const verifyResponse = await verifyResponsePromise;
+  expect(verifyResponse.status(), 'la vraie vérification OTP doit créer le compte').toBe(201);
+  const verifyPayload = (await verifyResponse.json()) as {
+    success?: boolean;
+    data?: { sessionEstablished?: boolean };
+  };
+  expect(verifyPayload.success).toBe(true);
+  expect(verifyPayload.data?.sessionEstablished, 'le compte créé doit établir sa session').toBe(true);
+  console.log(`[${solution}] compte neuf créé par le CTA puis vérifié avec le code Mailpit réel.`);
 }
 
 async function clickAndVerify(
@@ -50,10 +167,11 @@ async function clickAndVerify(
 
 const scenarios = [
   {
-    title: 'Zeat — vitrine et liens pro',
+    title: 'Zeat — vitrine, caisse et cuisine isolées',
     brand: 'Zeat',
     vertical: 'restaurant',
     pack: 'restaurant',
+    solution: 'restaurant',
     startPath: '/restaurants',
   },
   {
@@ -61,6 +179,7 @@ const scenarios = [
     brand: 'Gvoyage',
     vertical: 'travel',
     pack: 'agence-de-voyage',
+    solution: 'travelagency',
     startPath: '/billets',
   },
 ] as const;
@@ -68,18 +187,50 @@ const scenarios = [
 for (const item of scenarios) {
   test(item.title, async ({ page, context }) => {
     const unsafe: string[] = [];
+    const allowedWrites: string[] = [];
     // Les réponses sont celles des vrais serveurs locaux (route.fetch), jamais
     // des fixtures. Les redirections réseau sont refusées avant tout second hop.
     await context.route('**/*', async (route) => {
       const request = route.request();
       const url = new URL(request.url());
-      if (!origins.has(url.origin) || !['GET', 'HEAD'].includes(request.method())) {
+      const readOnly = origins.has(url.origin) && ['GET', 'HEAD'].includes(request.method());
+      const signupSubmission = item.vertical === 'restaurant' || item.vertical === 'travel'
+        ? url.origin === endpoints.signup && url.pathname === '/api/forms/signup' && request.method() === 'POST'
+        : false;
+      const signupVerification = item.vertical === 'restaurant' || item.vertical === 'travel'
+        ? url.origin === endpoints.signup && url.pathname === '/api/forms/verify' && request.method() === 'POST'
+        : false;
+      const gvoyageBooking = item.vertical === 'travel' &&
+        url.origin === endpoints.travel &&
+        url.pathname === '/api/v1/public/travel/marketplace/bookings' &&
+        request.method() === 'POST';
+
+      if (!readOnly && !signupSubmission && !signupVerification && !gvoyageBooking) {
         if (request.isNavigationRequest() || !['GET', 'HEAD'].includes(request.method())) {
           unsafe.push(`${request.method()} ${url.origin}${url.pathname}`);
         }
         return route.abort();
       }
-      const response = await route.fetch({ maxRedirects: 0, timeout: 15_000 });
+      if (signupSubmission) {
+        const body = request.postDataJSON() as { requestedWorkflow?: unknown; solutions?: unknown };
+        expect(body.requestedWorkflow, 'le formulaire du CTA doit conserver le parcours OTP réel').toBe('self_service');
+        expect(body.solutions, 'le pack du CTA doit parvenir au provisioning du nouveau compte').toEqual([item.solution]);
+      }
+      if (gvoyageBooking) {
+        allowedWrites.push(`${request.method()} ${url.pathname}`);
+      }
+      if (signupSubmission || signupVerification) {
+        allowedWrites.push(`${request.method()} ${url.pathname}`);
+      }
+      const response = await route.fetch({
+        maxRedirects: 0,
+        timeout: 15_000,
+        ...(signupSubmission ? {
+          // Simule l’en-tête pays qu’un hébergeur de bordure fournit en CI.
+          // Cela laisse tourner l’OTP réel sans limiter la recette au fallback pays local.
+          headers: { ...request.headers(), 'cf-ipcountry': 'CM' },
+        } : {}),
+      });
       if (response.status() >= 300 && response.status() < 400 && response.headers().location) {
         unsafe.push(`redirection non suivie depuis ${url.origin}${url.pathname}`);
         return route.abort();
@@ -102,12 +253,166 @@ for (const item of scenarios) {
       endpoints.signup, '/business/signup', {
         pack: item.pack, sector: item.vertical, lang: 'fr',
       });
+    await createAccountFromRealCta(page, context, item.solution);
     await goHome();
     await clickAndVerify(page, invitation.locator('[data-surface-tenant-login]'),
       endpoints.login, '/auth/login', {
         vertical: item.vertical, lang: 'fr',
         ...(item.vertical === 'restaurant' ? { profil: 'principal' } : {}),
       });
+
+    expect([1, 2], 'le formulaire fait une soumission, avec un second essai seulement si le pays est demandé')
+      .toContain(allowedWrites.filter((write) => write === 'POST /api/forms/signup').length);
+    expect(allowedWrites.filter((write) => write === 'POST /api/forms/verify')).toHaveLength(1);
+
+    if (item.vertical === 'restaurant') {
+      const loginResponse = await context.request.post(`${endpoints.api}/api/v1/auth/login`, {
+        headers: { Accept: 'application/json' },
+        data: {
+          email: 'principal@example.com',
+          password: 'recette123',
+          device_name: 'zeat-isolated-e2e',
+        },
+        maxRedirects: 0,
+      });
+      allowedWrites.push('POST /api/v1/auth/login');
+      expect(loginResponse.status(), 'connexion au tenant de recette Zeat isolé').toBe(200);
+      const loginPayload = (await loginResponse.json()) as {
+        token?: unknown;
+        data?: { token?: unknown };
+      };
+      const token = loginPayload.token ?? loginPayload.data?.token;
+      expect(typeof token, 'le login doit délivrer un jeton de session').toBe('string');
+      const apiHeaders = { Accept: 'application/json', Authorization: `Bearer ${String(token)}` };
+      const postRestaurant = async (path: string, data?: Record<string, unknown>) => {
+        allowedWrites.push(`POST /api/v1${path}`);
+        return context.request.post(`${endpoints.api}/api/v1${path}`, {
+          headers: apiHeaders,
+          maxRedirects: 0,
+          ...(data === undefined ? {} : { data }),
+        });
+      };
+
+      const branchResponse = await context.request.get(`${endpoints.api}/api/v1/restaurant/branches?per_page=100`, {
+        headers: apiHeaders,
+        maxRedirects: 0,
+      });
+      expect(branchResponse.status()).toBe(200);
+      const branchPayload = (await branchResponse.json()) as {
+        data?: Array<{ id?: number; code?: string }>;
+      };
+      const publicBranch = branchPayload.data?.find((branch) => branch.code === 'BR-CENTRE');
+      const privateBranch = branchPayload.data?.find((branch) => branch.code === 'BR-NORD');
+      expect(publicBranch?.id, 'établissement public de caisse semé').toBeTruthy();
+      expect(privateBranch?.id, 'second établissement isolé semé').toBeTruthy();
+
+      const sessionResponse = await context.request.get(
+        `${endpoints.api}/api/v1/restaurant/pos-sessions/current?branch_id=${publicBranch!.id}`,
+        { headers: apiHeaders, maxRedirects: 0 },
+      );
+      expect(sessionResponse.status()).toBe(200);
+      const sessionPayload = (await sessionResponse.json()) as { data?: { id?: number } | null };
+      let sessionId = sessionPayload.data?.id;
+      if (!sessionId) {
+        const opened = await postRestaurant('/restaurant/pos-sessions', {
+          branch_id: publicBranch!.id,
+          opening_cash_minor: 0,
+        });
+        expect(opened.status(), 'ouverture de la caisse du premier établissement').toBe(201);
+        const openedPayload = (await opened.json()) as { data?: { id?: number } };
+        sessionId = openedPayload.data?.id;
+      }
+      expect(sessionId, 'session de caisse ouverte').toBeTruthy();
+
+      const productsResponse = await context.request.get(
+        `${endpoints.api}/api/v1/restaurant/products?per_page=1000`,
+        { headers: apiHeaders, maxRedirects: 0 },
+      );
+      expect(productsResponse.status()).toBe(200);
+      const productsPayload = (await productsResponse.json()) as {
+        data?: Array<{ id?: number; branch_id?: number; is_available?: boolean }>;
+      };
+      const product = productsPayload.data?.find(
+        (candidate) => candidate.branch_id === publicBranch!.id && candidate.is_available === true,
+      );
+      expect(product?.id, 'produit disponible du premier établissement').toBeTruthy();
+
+      const orderResponse = await postRestaurant('/restaurant/orders', {
+        branch_id: publicBranch!.id,
+        order_type: 'takeaway',
+        pos_session_id: sessionId,
+        source: 'pos',
+        idempotency_key: crypto.randomUUID(),
+      });
+      expect(orderResponse.status(), 'création réelle de la commande en caisse').toBe(201);
+      const orderPayload = (await orderResponse.json()) as { data?: { id?: number; status?: string } };
+      expect(orderPayload.data?.id).toBeTruthy();
+      const orderId = Number(orderPayload.data?.id);
+
+      const itemResponse = await postRestaurant(`/restaurant/orders/${orderId}/items`, {
+        product_id: product!.id,
+        quantity: 1,
+      });
+      expect(itemResponse.status(), 'ajout du produit au ticket').toBe(201);
+      const submitted = await postRestaurant(`/restaurant/orders/${orderId}/submit`);
+      expect(submitted.status(), 'envoi du ticket en cuisine').toBe(200);
+      const confirmed = await postRestaurant(`/restaurant/orders/${orderId}/confirm`);
+      expect(confirmed.status(), 'prise en charge par la cuisine').toBe(200);
+      const confirmedPayload = (await confirmed.json()) as { data?: { status?: string } };
+      expect(confirmedPayload.data?.status).toBe('in_preparation');
+
+      const publicKitchen = await context.request.get(
+        `${endpoints.api}/api/v1/restaurant/kitchen/orders?branch_id=${publicBranch!.id}`,
+        { headers: apiHeaders, maxRedirects: 0 },
+      );
+      expect(publicKitchen.status(), 'la commande arrive dans la cuisine de sa branche').toBe(200);
+      const publicKitchenPayload = (await publicKitchen.json()) as { data?: Array<{ id?: number }> };
+      expect(publicKitchenPayload.data?.some((order) => order.id === orderId)).toBe(true);
+
+      const otherKitchen = await context.request.get(
+        `${endpoints.api}/api/v1/restaurant/kitchen/orders?branch_id=${privateBranch!.id}`,
+        { headers: apiHeaders, maxRedirects: 0 },
+      );
+      expect([200, 403], 'l’autre établissement doit rester séparé ou inaccessible').toContain(otherKitchen.status());
+      if (otherKitchen.status() === 200) {
+        const otherKitchenPayload = (await otherKitchen.json()) as { data?: Array<{ id?: number }> };
+        expect(otherKitchenPayload.data?.some((order) => order.id === orderId)).toBe(false);
+      }
+      expect(allowedWrites).toContain('POST /api/v1/restaurant/orders');
+      expect(allowedWrites).toContain(`POST /api/v1/restaurant/orders/${orderId}/submit`);
+      expect(allowedWrites).toContain(`POST /api/v1/restaurant/orders/${orderId}/confirm`);
+    } else if (item.vertical === 'travel') {
+      const tripResponse = await page.goto(`${surface}/billets/${travelTripId}`, {
+        waitUntil: 'domcontentloaded',
+      });
+      expect(tripResponse?.status(), 'la fiche du trajet synthétique doit être servie réellement').toBe(200);
+      const bookingLink = page.locator(`a[href="/billets/reservation?trip=${travelTripId}"]`);
+      await expect(bookingLink).toBeVisible();
+      await bookingLink.click();
+      await page.waitForURL(`${surface}/billets/reservation?trip=${travelTripId}`);
+      await page.getByLabel('Nom complet').fill('Voyageur E2E Isolé');
+      await page.getByLabel('E-mail').fill(`gvoyage-${Date.now()}@example.test`);
+
+      const bookingResponsePromise = page.waitForResponse((response) =>
+        response.request().method() === 'POST' &&
+        new URL(response.url()).origin === endpoints.travel &&
+        new URL(response.url()).pathname === '/api/v1/public/travel/marketplace/bookings',
+      );
+      await page.locator('form button[type="submit"]').click();
+      const bookingResponse = await bookingResponsePromise;
+      expect(bookingResponse.status(), 'la vraie API marketplace doit créer la réservation').toBe(201);
+      await expect(page.getByRole('heading', { name: 'Réservation confirmée' })).toBeVisible();
+
+      const reference = (await page.locator('strong').last().innerText()).trim();
+      expect(reference).toMatch(/^[A-Z0-9-]{3,255}$/);
+      mkdirSync(dirname(bookingReportPath), { recursive: true });
+      writeFileSync(bookingReportPath, JSON.stringify({ tripId: travelTripId, reference }), 'utf8');
+      expect(allowedWrites.filter((write) => write === 'POST /api/v1/public/travel/marketplace/bookings'),
+        'une seule réservation Gvoyage doit être créée').toHaveLength(1);
+    } else {
+      expect(allowedWrites).toContain('POST /api/v1/auth/login');
+    }
+
     expect(unsafe, 'aucune mutation ni navigation inattendue').toEqual([]);
   });
 }

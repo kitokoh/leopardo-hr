@@ -8,9 +8,8 @@ name: Funnel E2E Gate (issue #7496)
 # conversion vitrine → /signup reste fonctionnel.
 #
 # Le parcours COMPLET contre la vraie API (OTP réel, provisioning, entretien)
-# reste couvert par e2e/funnel.spec.ts via e2e-staging.yml : il exige des
-# secrets staging et le throttle 5 signups/15 min — inexécutable sur chaque
-# PR sans 429er la suite (voir playwright.staging-funnel.config.ts).
+# est couvert par e2e/funnel.spec.ts via e2e-isolated.yml, sur PostgreSQL et
+# Mailpit éphémères. Les smokes de e2e-staging.yml restent en lecture seule.
 #
 # NOTE branch protection : pour rendre ce check réellement bloquant, ajouter
 # « Funnel E2E — tunnel d'acquisition (local mocké) » aux required status

@@ -19,10 +19,14 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/e2e-isolated.yml'
+      - '.specify/features/e2e-funnel-prospect/spec.md'
+      - 'api/app/Console/Commands/**'
       - 'front/admin-dashboard/e2e/**'
       - 'front/web/e2e/isolated-pro-handoff.contract.ts'
+      - 'front/web/e2e/funnel.spec.ts'
       - 'front/web/e2e/fixtures/require-pro-handoff-results.ts'
       - 'front/web/playwright.isolated-pro-handoff.config.ts'
+      - 'front/web/playwright.isolated-funnel.config.ts'
       - 'front/web/scripts/e2e-origin-proxy.mjs'
       - 'front/web/src/app/auth/login/**'
       - 'front/web/src/app/billets/**'
@@ -31,6 +35,7 @@ on:
       - 'front/web/src/modules/public-surfaces/**'
       - 'front/web/restaurant-app/**'
       - 'front/web/travel-app/**'
+      - 'docs/ops/RECETTE_E2E_ISOLEE_ZEAT_GVOYAGE.md'
 
 permissions:
   contents: read
@@ -73,6 +78,11 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+      mailpit:
+        image: axllent/mailpit:v1.31.2
+        ports:
+          - 1025:1025
+          - 8025:8025
 
     steps:
       - name: Checkout code
@@ -99,9 +109,35 @@ jobs:
           php artisan db:seed --class=DemoCompanyOnceSeeder --no-interaction || \
             php artisan db:seed --class=DemoCompanySeeder --no-interaction
 
+      - name: Seed isolated Gvoyage public booking fixture
+        id: gvoyage-fixture
+        working-directory: ./api
+        env:
+          APP_ENV: testing
+        run: php artisan e2e:travel-marketplace-fixture seed --github-output >> "$GITHUB_OUTPUT"
+
+      - name: Seed isolated Zeat cashier and kitchen fixture
+        working-directory: ./api
+        env:
+          APP_ENV: testing
+        run: php artisan pilot:seed resto --no-interaction
+
       - name: Start API server (built-in Laravel)
         working-directory: ./api
+        env:
+          APP_URL: http://127.0.0.1:8000
+          QUEUE_CONNECTION: sync
+          MAIL_MAILER: smtp
+          MAIL_URL: ''
+          MAIL_SCHEME: smtp
+          MAIL_HOST: 127.0.0.1
+          MAIL_PORT: '1025'
+          MAIL_USERNAME: ''
+          MAIL_PASSWORD: ''
+          MAIL_FROM_ADDRESS: e2e@leopardo-rh.dev
+          MAIL_FROM_NAME: Leopardo E2E
         run: |
+          php artisan config:clear
           nohup php artisan serve --host=127.0.0.1 --port=8000 > /tmp/api.log 2>&1 &
           for i in $(seq 1 30); do
             if grep -q 200 <<< "$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1:8000/api/v1/health)"; then
@@ -112,6 +148,18 @@ jobs:
           done
           echo "API injoignable — dernières lignes du log :"
           tail -40 /tmp/api.log || true
+          exit 1
+
+      - name: Wait for isolated Mailpit
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS --max-time 3 http://127.0.0.1:8025/api/v1/messages >/dev/null; then
+              echo "Mailpit loopback prêt après ${i} tentatives"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::Mailpit isolé injoignable sur 127.0.0.1:8025"
           exit 1
 
       - name: Obtain super-admin token (POST /platform/auth/login)
@@ -263,9 +311,60 @@ jobs:
           wait_http "dashboard origin" "http://127.0.0.1:3000/auth/login" /tmp/e2e-handoff-web.log
 
           echo "Candidate $GITHUB_SHA"
-          echo "Local-only targets: restaurant=127.0.0.1:3010 travel=127.0.0.1:3014 portal=127.0.0.1:3001 dashboard=127.0.0.1:3000 API=127.0.0.1:8000"
+          echo "Local-only targets: restaurant=127.0.0.1:3010 travel=127.0.0.1:3014 portal=127.0.0.1:3001 dashboard=127.0.0.1:3000 API=127.0.0.1:8000 Mailpit=127.0.0.1:8025"
+
+      - name: Run write-enabled funnel only on isolated local services (#5146)
+        working-directory: ./front/web
+        env:
+          CI: 'true'
+          BASE_URL: http://127.0.0.1:3000
+          E2E_API_URL: http://127.0.0.1:8000/api/v1
+          E2E_MAILCATCHER_URL: http://127.0.0.1:8025
+          E2E_ENABLE_ISOLATED_FUNNEL: 'true'
+        run: |
+          echo "Write targets: web=${BASE_URL} API=${E2E_API_URL} Mailpit=${E2E_MAILCATCHER_URL} PostgreSQL=job-scoped ephemeral"
+          npx playwright test e2e/funnel.spec.ts --project=chromium \
+            --config=playwright.isolated-funnel.config.ts
+
+      - name: Require all five funnel scenarios to execute without skips
+        working-directory: ./front/web
+        run: |
+          python3 - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          report = Path('test-results/junit-funnel.xml')
+          if not report.is_file():
+              raise SystemExit('JUnit funnel report missing: no scenario was measured')
+          cases = list(ET.parse(report).getroot().iter('testcase'))
+          failures = [case.attrib.get('name', '(unnamed)') for case in cases if case.find('failure') is not None or case.find('error') is not None]
+          skipped = [case.attrib.get('name', '(unnamed)') for case in cases if case.find('skipped') is not None]
+          if len(cases) != 5 or failures or skipped:
+              print(f'Funnel cases={len(cases)} failures={failures} skipped={skipped}', file=sys.stderr)
+              raise SystemExit('Expected exactly five executed funnel scenarios and no skips')
+          print('Verified: all five funnel scenarios executed, none skipped.')
+          PY
+
+      - name: Reset only the ephemeral API throttle cache between suites
+        working-directory: ./api
+        env:
+          APP_ENV: testing
+        run: php artisan cache:clear --no-interaction
+
+      - name: Upload isolated funnel Playwright report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: isolated-funnel-playwright-report
+          path: |
+            front/web/playwright-report/
+            front/web/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Run isolated Zeat and Gvoyage public handoff scenarios
+        id: public-handoff
         working-directory: ./front/web
         env:
           CI: 'true'
@@ -273,7 +372,26 @@ jobs:
           E2E_HANDOFF_TRAVEL_ORIGIN: http://127.0.0.1:3014
           E2E_HANDOFF_PORTAL_ORIGIN: http://127.0.0.1:3001
           E2E_HANDOFF_DASHBOARD_ORIGIN: http://127.0.0.1:3000
+          E2E_HANDOFF_API_ORIGIN: http://127.0.0.1:8000
+          E2E_HANDOFF_MAILPIT_ORIGIN: http://127.0.0.1:8025
+          E2E_GVOYAGE_TRIP_ID: ${{ steps.gvoyage-fixture.outputs.trip_id }}
+          E2E_GVOYAGE_BOOKING_REPORT: ${{ github.workspace }}/front/web/test-results/gvoyage-booking.json
         run: npx playwright test --config=playwright.isolated-pro-handoff.config.ts
+
+      - name: Verify Gvoyage booking persisted with its seat
+        working-directory: ./api
+        env:
+          APP_ENV: testing
+          E2E_GVOYAGE_TRIP_ID: ${{ steps.gvoyage-fixture.outputs.trip_id }}
+          E2E_GVOYAGE_BOOKING_REPORT: ${{ github.workspace }}/front/web/test-results/gvoyage-booking.json
+        run: |
+          REFERENCE="$(python3 -c 'import json, os; print(json.load(open(os.environ["E2E_GVOYAGE_BOOKING_REPORT", encoding="utf-8"))["reference"])')"
+          if [[ ! "$REFERENCE" =~ ^[A-Z0-9-]{3,255}$ ]]; then
+            echo '::error::Playwright booking reference is missing or malformed'
+            exit 1
+          fi
+          php artisan e2e:travel-marketplace-fixture verify \
+            --reference="$REFERENCE" --trip-id="$E2E_GVOYAGE_TRIP_ID"
 
       - name: Upload isolated handoff Playwright report
         if: always()
