@@ -13,6 +13,7 @@ import { MIN_FILL_DURATION_MS } from '../src/modules/vitrine/domain/antispam-fie
  * activés que dans `e2e-isolated.yml`, sur une vitrine/API loopback et une
  * boîte Mailpit éphémère. Le workflow de smokes publics reste en lecture seule.
  *   - BASE_URL        = vitrine Next.js loopback ;
+ *   - E2E_DASHBOARD_URL = app dashboard Next.js loopback ;
  *   - E2E_API_URL     = API Laravel loopback ;
  *   - E2E_MAILCATCHER_URL = Mailpit loopback.
  *
@@ -62,6 +63,7 @@ if (!isolatedFunnelEnabled) {
 if (isolatedFunnelEnabled) {
   for (const [label, target] of [
     ['BASE_URL', process.env.BASE_URL || 'http://localhost:3000'],
+    ['E2E_DASHBOARD_URL', DASHBOARD_URL],
     ['E2E_API_URL', API_V1_URL],
     ['E2E_MAILCATCHER_URL', MAILCATCHER_URL],
   ] as const) {
