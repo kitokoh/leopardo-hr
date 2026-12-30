@@ -143,9 +143,9 @@ La référence saisie était `interface.com`, qui présente une entreprise de re
 | `VerinoxCommerce` | Comptes clients Verinox, leurs tickets et la file des opérateurs Verinox | Données et autorisations propres à Verinox; ce n’est pas encore une offre activable pour chaque entreprise Leopardo |
 | `Notification` / `/chat` | Notifications et conversations pour les parcours existants de Leopardo | Pas le contrat d’un helpdesk commercial générique |
 | `CRM` et canaux | Contacts, consentements et capacités de communication existantes | À réutiliser via des contrats publics lorsque pertinent; ne pas importer les détails internes des modules |
-| Vitrine Business et workspaces web | Une vitrine B2B et des racines applicatives indépendantes, dont Verinox | Le nouveau produit n’a ni fiche d’offre, ni identité, ni espace de travail propre aujourd’hui |
+| Vitrine Business et workspaces web | Une vitrine B2B et des racines applicatives indépendantes, dont Verinox; BC-49 `CUSTOMER_SUPPORT` existe au registre en état planifié | La fiche et l’identité publique n’existent pas; le BC-49 doit couvrir le widget et la boîte partagée au-delà du cadrage initial centré tickets/centre d’aide |
 
-Le premier travail de réalisation doit donc créer une frontière de produit et un contrat générique. Renommer `/communication` ou afficher une carte marketing seule ne suffirait pas.
+Le BC-49 `CUSTOMER_SUPPORT` est déjà réservé et planifié. Le premier travail doit aligner son périmètre et ses contrats sur le produit générique; ne pas créer un second BC. Renommer `/communication` ou afficher une carte marketing seule ne suffirait pas.
 
 ### 6.4 Utilisateurs et surfaces
 
@@ -208,7 +208,7 @@ Le premier travail de réalisation doit donc créer une frontière de produit et
 
 #### Backend
 
-Créer un bounded context dédié, nom provisoire `CustomerSupport` ou `CustomerConversations`, après vérification du registre des BC. Ce contexte possède les workspaces, conversations, messages, participants, affectations, statuts, widget et réglages de canaux. Il expose des API versionnées et des contrats d’intégration documentés.
+Réutiliser le bounded context planifié BC-49 `CUSTOMER_SUPPORT`, chemin prévu `api/app/Modules/CustomerSupport`; ne pas créer un deuxième contexte. BC-49 possède les workspaces, conversations, messages, participants, affectations, statuts, widget et réglages de canaux. Il expose des API versionnées et des contrats d’intégration documentés.
 
 Le tenant ID provient du contexte authentifié, jamais d’un champ libre choisi par le widget. Toutes les lectures et écritures métier sont tenant-scoped, fail-closed, paginées et soumises à permissions. Le visiteur anonyme reçoit une identité limitée au tenant et un secret de session à durée contrôlée; les données d’un visiteur ne deviennent pas celles d’un compte connecté par simple correspondance d’e-mail.
 
@@ -243,25 +243,25 @@ Un connecteur Intercom optionnel utilise OAuth pour les espaces d’autres entre
 
 | Phase | Résultat vérifiable | Dépend de |
 |---|---|---|
-| A — Produit et architecture | Nom de travail, audience, choix des surfaces, modèle d’offre, contrats, menace/risques, registre BC et critères de lancement validés | Ce cadrage |
-| B — Socle backend | BC enregistré, tables/API, permissions, audit, configuration tenant et plateforme, contrats OpenAPI | A |
-| C — Widget + boîte partagée | Un client du tenant ouvre une conversation et reçoit une réponse d’un agent; historique, affectation et isolation vérifiés | B |
-| D — Offre et vitrine | Fiche sœur de Verinox, activation tenant et parcours de configuration sans promettre de canal non branché | A, B |
-| E — Email | Reception/réponse traçable, domaine vérifiable, préférences et livraison réelle mesurée | C |
-| F — WhatsApp | Envoi/réception réelle, consentement, templates, webhooks et contrôles tenant validés | C, E si fil unifié requis |
-| G — Libre-service, règles et IA | Aide, SLA, automatisation et assistance humaine d’abord; mesures de qualité, coût et audit | C, E/F selon canal |
-| H — Mobile | Interface d’agent et notification mobile si l’usage observé le justifie | C et validation UX |
+| A — Produit et architecture (#10863) | Nom de travail, audience, choix des surfaces, modèle d’offre, contrats, menace/risques, registre BC et critères de lancement validés | Ce cadrage |
+| B — Socle backend (#10864) | BC-49 aligné, tables/API, permissions, audit, configuration tenant et plateforme, contrats OpenAPI | A |
+| C — Widget + boîte partagée (#10865) | Un client du tenant ouvre une conversation et reçoit une réponse d’un agent; historique, affectation et isolation vérifiés | B |
+| D — Offre et vitrine (#10866) | Fiche sœur de Verinox, activation tenant et parcours de configuration sans promettre de canal non branché | A, B |
+| E — Email (#10867) | Réception/réponse traçable, domaine vérifiable, préférences et livraison réelle mesurée | C, D pour l’activation publique |
+| F — WhatsApp (#10868) | Envoi/réception réelle, consentement, templates, webhooks et contrôles tenant validés | C, D; E si fil unifié requis |
+| G — Libre-service, règles et IA (#10869) | Aide, SLA, automatisation et assistance humaine d’abord; mesures de qualité, coût et audit | C, E/F selon canal |
+| H — Mobile (#10870) | Interface d’agent et notification mobile si l’usage observé le justifie | C et validation UX |
 
-Chaque phase de réalisation doit être suivie par une issue distincte avec propriétaire, dépendances, surfaces, contrat, critères d’acceptation et preuves de recette. Cette phase-ci ne revendique aucune fonctionnalité livrée.
+Chaque phase de réalisation est suivie par une issue distincte avec dépendances, surfaces, contrat, critères d’acceptation et preuves de recette; son propriétaire est affecté lorsque ses prérequis sont satisfaits afin de garder un seul chantier actif sur BC-49. Cette phase-ci ne revendique aucune fonctionnalité livrée.
 
-### 6.9 Décisions encore à prendre
+### 6.9 Décisions retenues et points de lancement à valider
 
-1. Nom de produit, identité, domaine et langue d’entrée.
-2. Produit propriétaire uniquement ou connecteur Intercom requis dès la première sortie (recommandation : propriétaire d’abord, connecteur facultatif plus tard).
-3. Premier segment client et limite entre support transactionnel et ventes/marketing.
-4. Canaux du premier lancement : la recommandation est widget web + boîte d’équipe, puis email, puis WhatsApp.
-5. Modèle tarifaire et coût des fournisseurs; ne pas appliquer automatiquement à ce produit la gratuité d’un an ou une licence à vie sans mesurer le coût par tenant.
-6. Politique de résidence et de conservation des conversations selon les pays servis.
+1. Nom technique : BC-49 `CUSTOMER_SUPPORT`; nom public, logo et domaine attendent une recherche de disponibilité avant publication.
+2. Produit propriétaire Leopardo en premier; connecteur Intercom facultatif dans un lot ultérieur.
+3. Segment initial : PME Leopardo qui reçoivent des demandes de leurs clients sur leur site; le produit n’est ni un outil de campagne ni un centre d’appel.
+4. Premier lancement : widget web et boîte d’équipe; email, puis WhatsApp après validation fournisseur, consentement et coûts.
+5. Aucun tarif hérité de Verinox; prix et frais fournisseurs requièrent une décision après mesure du coût par tenant.
+6. Résidence et durée de conservation à valider selon les pays servis; rendre la rétention configurable et garder la production fermée jusque-là.
 
 ### 6.10 Conditions de lancement du MVP
 
