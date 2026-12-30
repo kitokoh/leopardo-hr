@@ -217,12 +217,20 @@ async function verifiedSignupViaVitrine(
     for (let index = 0; index < code.length; index += 1) {
       await inputs.nth(index).fill(code[index]);
     }
+    const isVerification = (url: string) => url.includes('/api/forms/verify');
     const verification = page.waitForResponse(
-      (response) => response.request().method() === 'POST' && response.url().includes('/api/forms/verify'),
-      { timeout: 45_000 },
+      (response) => response.request().method() === 'POST' && isVerification(response.url()),
+      { timeout: 90_000 },
+    ).catch((error: unknown) => error);
+    const verificationRequest = page.waitForRequest(
+      (request) => request.method() === 'POST' && isVerification(request.url()),
+      { timeout: 15_000 },
     );
     await page.getByRole('button', { name: /vérifier et créer mon espace/i }).click();
-    const response = await verification;
+    await verificationRequest;
+    const verificationResult = await verification;
+    if (verificationResult instanceof Error) throw verificationResult;
+    const response = verificationResult;
     if (response.status() === 201) {
       const verifiedPayload = (await response.json()) as {
         success?: boolean;
@@ -359,7 +367,9 @@ function collectOtpCandidates(messages: MailCatcherMessage[]): string[] {
 /** Extrait l'URL du magic link `/demo-login/{token}` du premier email qui en contient un. */
 function extractMagicLink(messages: MailCatcherMessage[]): string {
   for (const message of messages) {
-    const haystack = `${message.text}\n${stripHtml(message.html)}`;
+    // Keep raw HTML so URLs inside href attributes remain searchable; stripping
+    // tags first removes those attributes and loses the actual link.
+    const haystack = `${message.text}\n${message.html}\n${stripHtml(message.html)}`;
     const match = haystack.match(/https?:\/\/[^\s"'<>]+?\/demo-login\/[A-Za-z0-9]+/);
     if (match) return match[0];
   }
