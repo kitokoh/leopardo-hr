@@ -89,4 +89,22 @@ class MailCheckConfigCommandTest extends TestCase
         $cmd->assertExitCode(0);
         $cmd->run();
     }
+
+    public function test_accepts_smtp_without_optional_auth_credentials(): void
+    {
+        Config::set('mail.default', 'smtp');
+        Config::set('mail.mailers.smtp', [
+            'transport' => 'smtp',
+            'host' => '127.0.0.1',
+            'port' => 1025,
+            'username' => null,
+            'password' => null,
+        ]);
+        Config::set('mail.from.address', 'e2e@leopardo-rh.dev');
+
+        /** @var PendingCommand $cmd */
+        $cmd = $this->artisan('mail:check-config');
+        $cmd->assertExitCode(0);
+        $cmd->run();
+    }
 }

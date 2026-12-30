@@ -268,6 +268,8 @@ jobs:
           local_api="http://127.0.0.1:8000/api/v1"
 
           nohup env API_PROXY_TARGET="$local_api" NEXT_PUBLIC_API_URL="$local_api" \
+            NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000 \
+            NEXT_PUBLIC_APP_URL=http://localhost:3000 \
             NEXT_PUBLIC_DASHBOARD_APP_URL=http://127.0.0.1:3000 \
             npm run dev -- --hostname 127.0.0.1 --port 3000 \
             >/tmp/e2e-handoff-web.log 2>&1 </dev/null &

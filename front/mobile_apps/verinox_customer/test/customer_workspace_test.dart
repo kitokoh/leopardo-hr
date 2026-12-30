@@ -105,8 +105,16 @@ class _Transport implements HttpClientAdapter {
               'status': 'open',
               'total_minor': 123456,
               'currency': 'TRY',
-              'due_at': '2027-01-05',
+              'due_at': '2027-01-01T00:15:00+03:00',
               'paid_at': '2026-12-31',
+            },
+            {
+              'number': 'VX-42',
+              'status': 'paid',
+              'total_minor': 0,
+              'currency': 'TRY',
+              'due_at': null,
+              'paid_at': '2027-01-01T00:15:00+03:00',
             },
           ],
         },
@@ -122,7 +130,7 @@ class _Transport implements HttpClientAdapter {
 
 void main() {
   test(
-    'the web and the app share the billing calendar and exact TRY totals',
+    'the web and the app share UTC dates for instants and exact TRY totals',
     () {
       final cases = jsonDecode(
         File('../../fixtures/verinox-workspace.json').readAsStringSync(),
@@ -187,8 +195,12 @@ void main() {
       expect(find.text('Açık · 1.234,56 TRY'), findsOneWidget);
       await tester.tap(find.text('VX-41'));
       await tester.pumpAndSettle();
-      expect(find.text('Son ödeme tarihi: 05.01.2027'), findsOneWidget);
+      expect(find.text('Son ödeme tarihi (UTC): 31.12.2026'), findsOneWidget);
       expect(find.textContaining('Ödeme tarihi:'), findsNothing);
+      expect(
+        find.text('Uygulama üzerinden ödeme henüz kullanılamıyor.'),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Destek talebi aç'));
       await tester.pumpAndSettle();
       expect(find.text('Fatura desteği · VX-41'), findsOneWidget);
@@ -225,7 +237,7 @@ void main() {
       await open(tester);
       await tester.tap(find.text('Test alanı'));
       await tester.pumpAndSettle();
-      expect(find.text('Yenileme: 11.06.2027'), findsOneWidget);
+      expect(find.text('Yenileme (UTC): 10.06.2027'), findsOneWidget);
       await tester.tap(find.text('test@example.test'));
       await tester.pumpAndSettle();
       expect(find.text('Kota: 1.0 MB'), findsOneWidget);
@@ -241,6 +253,16 @@ void main() {
       expect(find.text('Verinox müşteri alanı'), findsOneWidget);
       expect(find.byType(CustomerWorkspaceScreen), findsNothing);
       expect(find.text('VX-41'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'paid invoice timestamps carry the same explicit UTC date',
+    (tester) async {
+      await open(tester);
+      await tester.tap(find.text('VX-42'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ödeme tarihi (UTC): 31.12.2026'), findsOneWidget);
     },
   );
 

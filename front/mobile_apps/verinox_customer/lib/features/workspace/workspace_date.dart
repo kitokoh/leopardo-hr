@@ -1,11 +1,11 @@
 import 'package:timezone/data/latest.dart' as data;
 import 'package:timezone/timezone.dart' as tz;
 
-final _billingCalendar = _loadBillingCalendar();
+final _utcCalendar = _loadUtcCalendar();
 
-tz.Location _loadBillingCalendar() {
+tz.Location _loadUtcCalendar() {
   if (!tz.timeZoneDatabase.isInitialized) data.initializeTimeZones();
-  return tz.getLocation('Europe/Istanbul');
+  return tz.getLocation('UTC');
 }
 
 final _workspaceDate = RegExp(
@@ -14,7 +14,7 @@ final _workspaceDate = RegExp(
   r'(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?$',
 );
 
-/// A civil day is already final. Only zoned instants need the billing calendar.
+/// A civil day is final. Zoned instants use UTC, not the device timezone.
 String? formatWorkspaceDate(Object? value) {
   if (value is! String || value.length > 32) return null;
   final match = _workspaceDate.firstMatch(value);
@@ -32,7 +32,7 @@ String? formatWorkspaceDate(Object? value) {
   }
   final date = value.length == 10
       ? civil
-      : tz.TZDateTime.from(DateTime.parse(value), _billingCalendar);
+      : tz.TZDateTime.from(DateTime.parse(value), _utcCalendar);
   if (date.year < 1 || date.year > 9999) return null;
   return [
     date.day.toString().padLeft(2, '0'),
@@ -40,3 +40,6 @@ String? formatWorkspaceDate(Object? value) {
     date.year.toString().padLeft(4, '0'),
   ].join('.');
 }
+
+/// True when a valid display value represents an instant, not a civil day.
+bool isWorkspaceInstant(Object? value) => value is String && value.contains('T');
