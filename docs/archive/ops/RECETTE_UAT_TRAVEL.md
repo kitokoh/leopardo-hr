@@ -1,5 +1,8 @@
 # Plan de recette UAT — TravelAgency (TRAVEL-1010, issue #6123)
 
+> **Archivé** : conservé comme historique. Le plan maintenu est
+> [`docs/ops/RECETTE_UAT_TRAVELAGENCY.md`](../../ops/RECETTE_UAT_TRAVELAGENCY.md).
+
 > **Gates :** [MAT-018 #5876](https://github.com/kitokoh/leopardo-hr/issues/5876) — la recette signée (gate `recette`) conditionne le GO pilote.
 > **Golden journey :** GJ-TRAVEL-01 (TRAVEL-1007) automatisé dans `TravelGoldenJourneyTest`.
 

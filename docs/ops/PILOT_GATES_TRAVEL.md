@@ -10,7 +10,7 @@
 | 1 | `manifest` | Manifest + activation tenant (TRAVEL-101..107) — flag + seed |
 | 2 | `core_flow` | Parcours réseau → trajet → réservation → paiement → billet → check-in |
 | 3 | `api_security` | Policies, RBAC travel.*, tests cross-tenant 401/403/404 |
-| 4 | `runbook` | `RUNBOOK_PILOT_TRAVEL.md` + `RECETTE_UAT_TRAVEL.md` validés |
+| 4 | `runbook` | `RUNBOOK_PILOT_TRAVEL.md` + `RECETTE_UAT_TRAVELAGENCY.md` validés |
 | 5 | `security_review` | `AUDIT_SECURITE_RGPD_TRAVEL.md` — 0 anomalie bloquante |
 | 6 | `performance` | Budgets p95 & index (MAT-014) — endpoints réservations/rapports |
 | 7 | `observability` | Outbox (dead-letter = 0), jobs planifiés, erreurs supervisées |
