@@ -162,6 +162,10 @@ async function verifiedSignupViaVitrine(
 ): Promise<number> {
   const startedAt = Date.now();
   await page.goto('/signup?plan=pilot', { waitUntil: 'domcontentloaded' });
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /tout refuser|refuse all/i })
+    .click();
   // Respect the same human-fill floor enforced by the public form. Without
   // this pause Playwright can submit in under three seconds and correctly get
   // the silent anti-spam response instead of provisioning an account.
@@ -224,7 +228,7 @@ async function verifiedSignupViaVitrine(
     for (let index = 0; index < code.length; index += 1) {
       await expect(inputs.nth(index)).toHaveValue(code[index]);
     }
-    const verifyButton = page.getByRole('button', { name: /vérifier et créer mon espace/i });
+    const verifyButton = page.getByRole('button', { name: /vérifier|verify/i });
     await expect(verifyButton).toBeEnabled();
     const isVerification = (url: string) => url.includes('/api/forms/verify');
     const verification = page.waitForResponse(
@@ -396,6 +400,10 @@ async function establishTenantSession(
   ).toBe(true);
 
   await page.goto(`/auth/set-password?token=${encodeURIComponent(token)}`, { waitUntil: 'domcontentloaded' });
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /tout refuser|refuse all/i })
+    .click();
   await expect(page.locator('#set-password')).toBeVisible({ timeout: 15_000 });
   const password = `E2e-Guided-${Date.now()}-2026!`;
   await page.locator('#set-password').fill(password);
