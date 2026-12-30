@@ -17,6 +17,7 @@
  * Direction, sans page d'erreur ni déconnexion.
  */
 import { Suspense, useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import {
   ArrowRight,
@@ -127,6 +128,10 @@ function LoginPageInner() {
       return `/auth/login?${qs.toString()}`;
     },
     [langParam, vertical],
+  );
+  const forgotPasswordHref = useMemo(
+    () => canonicalHref(profile.slug).replace('/auth/login', '/auth/forgot-password'),
+    [canonicalHref, profile.slug],
   );
 
   // Ancienne URL `/auth/login/<slug>` → page unique avec `?profil=` / `?vertical=`.
@@ -429,6 +434,13 @@ function LoginPageInner() {
                 )}
               </button>
             </form>
+
+            <Link
+              href={forgotPasswordHref}
+              className="mt-4 inline-flex text-sm font-semibold text-slate-700 underline underline-offset-4 transition hover:text-slate-950"
+            >
+              Mot de passe oublié ?
+            </Link>
 
             {isLocal && profile.demoEmail ? (
               <div className={`mt-6 rounded-2xl border border-slate-200 p-4 text-sm ${profile.accent.soft}`}>
