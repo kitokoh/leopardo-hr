@@ -289,7 +289,7 @@ jobs:
 
           nohup env API_PROXY_TARGET="$local_api" NEXT_PUBLIC_API_URL="$local_api" \
             NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000 \
-            NEXT_PUBLIC_APP_URL=http://localhost:3000 \
+            NEXT_PUBLIC_APP_URL=http://127.0.0.1:3000 \
             NEXT_PUBLIC_DASHBOARD_APP_URL=http://127.0.0.1:3015 \
             npm run dev -- --hostname 127.0.0.1 --port 3000 \
             >/tmp/e2e-handoff-web.log 2>&1 </dev/null &
@@ -299,13 +299,13 @@ jobs:
             >/tmp/e2e-handoff-dashboard.log 2>&1 </dev/null &
           nohup env API_PROXY_TARGET="$local_api" NEXT_PUBLIC_API_URL="$local_api" \
             NEXT_PUBLIC_STANDALONE_TENANT_SURFACE=restaurant \
-            NEXT_PUBLIC_PORTAL_APP_URL=http://localhost:3000 \
+            NEXT_PUBLIC_PORTAL_APP_URL=http://127.0.0.1:3000 \
             NEXT_PUBLIC_DASHBOARD_APP_URL=http://127.0.0.1:3015 \
             npm run dev --workspace=leopardo-restaurant-web -- --hostname 127.0.0.1 \
             >/tmp/e2e-handoff-restaurant.log 2>&1 </dev/null &
           nohup env API_PROXY_TARGET="$local_api" NEXT_PUBLIC_API_URL="$local_api" \
             NEXT_PUBLIC_STANDALONE_TENANT_SURFACE=travel \
-            NEXT_PUBLIC_PORTAL_APP_URL=http://localhost:3000 \
+            NEXT_PUBLIC_PORTAL_APP_URL=http://127.0.0.1:3000 \
             NEXT_PUBLIC_DASHBOARD_APP_URL=http://127.0.0.1:3015 \
             npm run dev --workspace=leopardo-travel-web -- --hostname 127.0.0.1 \
             >/tmp/e2e-handoff-travel.log 2>&1 </dev/null &
@@ -332,11 +332,11 @@ jobs:
 
           wait_http "restaurant public surface" "http://127.0.0.1:3010/restaurants" /tmp/e2e-handoff-restaurant.log
           wait_http "travel public surface" "http://127.0.0.1:3014/billets" /tmp/e2e-handoff-travel.log
-          wait_http "portal origin" "http://localhost:3000/business/signup" /tmp/e2e-handoff-web.log
+          wait_http "portal origin" "http://127.0.0.1:3000/business/signup" /tmp/e2e-handoff-web.log
           wait_http "dashboard origin" "http://127.0.0.1:3015/auth/login" /tmp/e2e-handoff-dashboard.log
 
           echo "Candidate $GITHUB_SHA"
-          echo "Local-only targets: restaurant=127.0.0.1:3010 travel=127.0.0.1:3014 portal=localhost:3000 dashboard=127.0.0.1:3015 API=127.0.0.1:8000 Mailpit=127.0.0.1:8025"
+          echo "Local-only targets: restaurant=127.0.0.1:3010 travel=127.0.0.1:3014 portal=127.0.0.1:3000 dashboard=127.0.0.1:3015 API=127.0.0.1:8000 Mailpit=127.0.0.1:8025"
 
       - name: Run write-enabled funnel only on isolated local services (#5146)
         working-directory: ./front/web
@@ -396,7 +396,7 @@ jobs:
           CI: 'true'
           E2E_HANDOFF_RESTAURANT_ORIGIN: http://127.0.0.1:3010
           E2E_HANDOFF_TRAVEL_ORIGIN: http://127.0.0.1:3014
-          E2E_HANDOFF_PORTAL_ORIGIN: http://localhost:3000
+          E2E_HANDOFF_PORTAL_ORIGIN: http://127.0.0.1:3000
           E2E_HANDOFF_DASHBOARD_ORIGIN: http://127.0.0.1:3015
           E2E_HANDOFF_API_ORIGIN: http://127.0.0.1:8000
           E2E_HANDOFF_MAILPIT_ORIGIN: http://127.0.0.1:8025

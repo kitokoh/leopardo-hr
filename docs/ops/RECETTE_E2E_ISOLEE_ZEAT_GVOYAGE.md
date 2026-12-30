@@ -4,13 +4,13 @@
 
 La recette est lancée par `.github/workflows/e2e-isolated.yml`, après création de PostgreSQL et Redis éphémères, démarrage de l’API locale et installation de Mailpit. Les vitrines, le portail, le tableau de bord et l’API doivent répondre en loopback (`127.0.0.1` ou `localhost`) avec des ports explicites. Le test refuse les autres origines avant de commencer.
 
-Chaque lecture `GET`/`HEAD` est d’abord vérifiée avec `maxRedirects: 0`. Les pages HTML Next sont ensuite servies par le navigateur depuis le même serveur local pour conserver le streaming de l’App Router et permettre l’hydratation. Une redirection observée dans la chaîne du navigateur fait échouer le scénario. Les routes d’écriture, elles, restent vérifiées et servies par le garde Playwright sur leurs origines locales autorisées.
+Chaque lecture `GET`/`HEAD` est d’abord vérifiée avec `maxRedirects: 0`, puis laissée au navigateur depuis une origine loopback autorisée. Une redirection observée dans la chaîne du navigateur fait échouer le scénario. Les routes d’écriture restent vérifiées et servies par le garde Playwright sur leurs origines locales autorisées.
 
 | Surface | Origine CI | Usage |
 | --- | --- | --- |
 | Zeat | `http://127.0.0.1:3010` | Vitrine restaurant et transfert vers le portail professionnel |
 | Gvoyage | `http://127.0.0.1:3014` | Vitrine voyage, fiche trajet et checkout public |
-| Portail | `http://localhost:3000` | Formulaire d’inscription entreprise (même serveur local, origine distincte de `127.0.0.1:3000`) |
+| Portail | `http://127.0.0.1:3000` | Formulaire d’inscription entreprise (serveur local partagé, port distinct des vitrines) |
 | Tableau de bord | `http://127.0.0.1:3015` | Écran de connexion professionnel |
 | API | `http://127.0.0.1:8000` | Opérations métier et vérification des réponses |
 | Mailpit | `http://127.0.0.1:8025` | Réception du véritable OTP, sans boîte externe |
