@@ -166,23 +166,31 @@ async function clickAndVerify(
   checkTarget(new URL(page.url()), origin, path, expected);
   const emailInput = page.locator('main form input[name="email"], form #login-email').first();
   await expect(emailInput).toBeVisible();
-  if (await emailInput.isDisabled()) {
+  try {
+    await expect(emailInput).toBeEnabled({ timeout: 15_000 });
+  } catch (error) {
     const hydration = await page.evaluate(() => {
       const input = document.querySelector('main form input[name="email"], form #login-email');
       const inputKeys = input ? Object.keys(input) : [];
       const loadedChunks = performance.getEntriesByType('resource')
         .filter((entry) => entry.name.includes('/_next/static/chunks/')).length;
+      const runtime = window as Window & {
+        __e2ePolicyViolations?: string[];
+        __next_f?: unknown[];
+      };
       return {
         readyState: document.readyState,
         scriptCount: document.querySelectorAll('script[src]').length,
         loadedChunks,
         reactAttached: inputKeys.some((key) => key.startsWith('__reactFiber$')),
+        nextFlightQueueLength: Array.isArray(runtime.__next_f) ? runtime.__next_f.length : null,
+        policyViolations: runtime.__e2ePolicyViolations ?? [],
         inputDisabled: input instanceof HTMLInputElement ? input.disabled : null,
       };
     });
     console.log(`[handoff hydration] ${JSON.stringify(hydration)}`);
+    throw error;
   }
-  await expect(emailInput).toBeEnabled();
 }
 
 const scenarios = [
@@ -206,6 +214,13 @@ const scenarios = [
 
 for (const item of scenarios) {
   test(item.title, async ({ page, context }) => {
+    await page.addInitScript(() => {
+      const runtime = window as Window & { __e2ePolicyViolations: string[] };
+      runtime.__e2ePolicyViolations = [];
+      window.addEventListener('securitypolicyviolation', (event) => {
+        runtime.__e2ePolicyViolations.push(`${event.violatedDirective}: ${event.blockedURI}`);
+      });
+    });
     page.on('pageerror', (error) => {
       console.log(`[handoff browser pageerror] ${error.stack ?? error.message}`);
     });
@@ -259,20 +274,11 @@ for (const item of scenarios) {
       const response = await route.fetch({
         maxRedirects: 0,
         timeout: 15_000,
-        headers: {
-          ...request.headers(),
-          ...(readOnly ? {
-            // route.fetch relays response bytes through Playwright's API
-            // transport. Request identity bytes so Chromium receives a body
-            // that matches the response's content-encoding metadata.
-            'accept-encoding': 'identity',
-          } : {}),
-          ...(signupSubmission ? {
-            // Simule l’en-tête pays qu’un hébergeur de bordure fournit en CI.
-            // Cela laisse tourner l’OTP réel sans limiter la recette au fallback pays local.
-            'cf-ipcountry': 'CM',
-          } : {}),
-        },
+        ...(signupSubmission ? {
+          // Simule l’en-tête pays qu’un hébergeur de bordure fournit en CI.
+          // Cela laisse tourner l’OTP réel sans limiter la recette au fallback pays local.
+          headers: { ...request.headers(), 'cf-ipcountry': 'CM' },
+        } : {}),
       });
       if (response.status() >= 300 && response.status() < 400 && response.headers().location) {
         unsafe.push(`redirection non suivie depuis ${url.origin}${url.pathname}`);
