@@ -1473,9 +1473,9 @@
     {
       "code": "BC-49",
       "name": "CUSTOMER_SUPPORT",
-      "context": "Customer support & knowledge base",
-      "responsibility": "Tickets de support, files, SLA, pièces jointes protégées, articles d'aide, escalade et liaison aux incidents/status. Ne possède ni les ressources d'infrastructure ni les conversations CRM génériques.",
-      "owner": "À affecter — Verinox",
+      "context": "Support client multi-tenant et base de connaissances",
+      "responsibility": "Widget web client, conversations entre clients finaux et équipe du tenant, boîte partagée, notes internes, affectations et statuts; base d'aide et escalade ultérieures. Exclut le support opérateur Verinox, les boîtes Gmail individuelles et les campagnes CRM.",
+      "owner": "À affecter — Leopardo Business",
       "priority": "P1",
       "status": "planned",
       "paths": [
@@ -1488,12 +1488,10 @@
       "migrations": [],
       "events": [],
       "dependencies": [
+        "BC-01",
         "BC-02",
         "BC-03",
-        "BC-11",
-        "BC-13",
-        "BC-14",
-        "BC-20"
+        "BC-13"
       ]
     },
     {
