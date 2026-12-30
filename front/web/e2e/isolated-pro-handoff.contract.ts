@@ -155,7 +155,13 @@ async function clickAndVerify(
   await expect(anchor).toBeVisible();
   const href = await anchor.getAttribute('href');
   expect(href).toBeTruthy();
-  checkTarget(new URL(href!, page.url()), origin, path, expected);
+  const target = new URL(href!, page.url());
+  checkTarget(target, origin, path, expected);
+  const navigationPreflight = await page.context().request.get(target.toString(), {
+    maxRedirects: 0,
+    timeout: 15_000,
+  });
+  expect(navigationPreflight.status(), 'le CTA local doit répondre sans redirection').toBe(200);
   const [landing] = await Promise.all([
     page.waitForResponse((response) => response.request().isNavigationRequest() &&
       new URL(response.url()).origin === origin && new URL(response.url()).pathname === path),
@@ -241,11 +247,16 @@ for (const item of scenarios) {
       const previous = request.redirectedFrom();
       if (previous) unsafe.push(`redirection navigateur non permise : ${previous.url()} -> ${request.url()}`);
     });
-    // Les lectures viennent des serveurs locaux, jamais de fixtures. Le
-    // préflight ne suit aucune redirection; tout redirect vu par Chromium fait échouer le scénario.
+    // Chaque requête navigateur doit viser une origine loopback autorisée.
+    // Les destinations de document sont pré-vérifiées avant navigation; un redirect est aborté.
     await context.route('**/*', async (route) => {
       const request = route.request();
       const url = new URL(request.url());
+      const previous = request.redirectedFrom();
+      if (previous) {
+        unsafe.push(`redirection navigateur non permise : ${previous.url()} -> ${request.url()}`);
+        return route.abort();
+      }
       const readOnly = origins.has(url.origin) && ['GET', 'HEAD'].includes(request.method());
       const signupSubmission = item.vertical === 'restaurant' || item.vertical === 'travel'
         ? url.origin === endpoints.signup && url.pathname === '/api/forms/signup' && request.method() === 'POST'
@@ -273,10 +284,8 @@ for (const item of scenarios) {
       if (signupSubmission || signupVerification) {
         allowedWrites.push(`${request.method()} ${url.pathname}`);
       }
-      if (readOnly && !request.isNavigationRequest()) {
-        // Keep non-document reads on Chromium's native fetch path. The origin was
-        // allowlisted above; any redirect is routed here again and rejected
-        // unless it stays on an explicitly allowed loopback origin.
+      if (readOnly) {
+        // Browser-native loopback reads preserve Next streaming and hydration.
         return route.continue();
       }
       const response = await route.fetch({
@@ -291,11 +300,6 @@ for (const item of scenarios) {
       if (response.status() >= 300 && response.status() < 400 && response.headers().location) {
         unsafe.push(`redirection non suivie depuis ${url.origin}${url.pathname}`);
         return route.abort();
-      }
-      if (readOnly) {
-        // Let Chromium fetch the real document so Next streaming and client
-        // hydration use the browser's native navigation path.
-        return route.continue();
       }
       await route.fulfill({ response });
     });
@@ -315,7 +319,10 @@ for (const item of scenarios) {
 
     const surface = endpoints[item.vertical];
     const goHome = async () => {
-      const response = await page.goto(surface + item.startPath, { waitUntil: 'domcontentloaded' });
+      const target = surface + item.startPath;
+      const preflight = await context.request.get(target, { maxRedirects: 0, timeout: 15_000 });
+      expect(preflight.status(), 'la vitrine locale doit répondre sans redirection').toBe(200);
+      const response = await page.goto(target, { waitUntil: 'domcontentloaded' });
       expect(response?.status()).toBe(200);
       expect(new URL(page.url()).origin).toBe(surface);
       await expect(page.getByText(item.brand, { exact: true }).first()).toBeVisible();
