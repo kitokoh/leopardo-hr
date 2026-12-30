@@ -328,7 +328,10 @@ for (const item of scenarios) {
         url.protocol === 'ws:' &&
         ['127.0.0.1', 'localhost'].includes(url.hostname) &&
         ['3000', '3010', '3014', '3015'].includes(url.port) &&
-        url.pathname === '/_next/webpack-hmr';
+        // Next 16's Turbopack uses `/_next/hmr`; webpack uses the older path.
+        // Keep both explicit so a blocked dev socket cannot silently prevent
+        // React from hydrating the signup form in the isolated browser.
+        ['/_next/hmr', '/_next/webpack-hmr'].includes(url.pathname);
       if (localNextHmr) {
         socket.connectToServer();
       } else {
