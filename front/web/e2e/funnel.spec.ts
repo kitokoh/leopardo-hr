@@ -230,7 +230,7 @@ async function verifiedSignupViaVitrine(
     const verification = page.waitForResponse(
       (response) => response.request().method() === 'POST' && isVerification(response.url()),
       { timeout: 90_000 },
-    ).catch((error: unknown) => error);
+    ).catch((error: unknown) => (error instanceof Error ? error : new Error(String(error))));
     const verificationRequest = page.waitForRequest(
       (request) => request.method() === 'POST' && isVerification(request.url()),
       { timeout: 15_000 },
