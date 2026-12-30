@@ -429,3 +429,17 @@ jobs:
             front/web/test-results/
           if-no-files-found: ignore
           retention-days: 14
+
+      - name: Show local Next server diagnostics
+        if: always()
+        shell: bash
+        run: |
+          for log in /tmp/e2e-handoff-web.log /tmp/e2e-handoff-restaurant.log /tmp/e2e-handoff-travel.log /tmp/e2e-handoff-dashboard.log; do
+            echo "::group::${log}"
+            if [[ -s "$log" ]]; then
+              tail -n 80 "$log" | sed -E 's/(Bearer )[A-Za-z0-9._-]+/\1[REDACTED]/g; s/([[:alnum:]._%+-]+)@([[:alnum:].-]+)/[EMAIL_REDACTED]@\2/g'
+            else
+              echo 'No server output was captured.'
+            fi
+            echo '::endgroup::'
+          done
