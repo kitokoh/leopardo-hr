@@ -423,7 +423,7 @@ async function establishTenantSession(
   expect(savedPassword.status(), `définition du mot de passe → ${savedPassword.status()}`).toBe(200);
   await expect(page.locator('a[href="/auth/login"]')).toBeVisible({ timeout: 10_000 });
 
-  await page.goto(`${DASHBOARD_URL}/auth/login`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${DASHBOARD_URL}/auth/login`, { waitUntil: 'networkidle' });
   await page.locator('#login-email').fill(email);
   await page.locator('#login-password').fill(password);
   const loginResponse = page.waitForResponse(
@@ -445,9 +445,19 @@ async function establishTenantSession(
 /** Headers API héritant de la session navigateur (cookie Sanctum + CSRF). */
 async function sessionApiHeaders(context: BrowserContext): Promise<Record<string, string>> {
   const headers: Record<string, string> = { Accept: 'application/json' };
-  const xsrf = (await context.cookies()).find((cookie) => cookie.name === 'XSRF-TOKEN');
+  const cookies = await context.cookies();
+  const xsrf = cookies.find((cookie) => cookie.name === 'XSRF-TOKEN');
   if (xsrf) {
     headers['X-XSRF-TOKEN'] = decodeURIComponent(xsrf.value);
+  }
+  // Browser requests go through the dashboard same-origin proxy, which reads
+  // this httpOnly cookie. The E2E APIRequestContext talks to Laravel directly,
+  // so it must forward the same session as a Bearer token explicitly.
+  const session = cookies.find(
+    (cookie) => cookie.name === 'leopardo_dashboard_token' || cookie.name === 'leopardo_token',
+  );
+  if (session) {
+    headers.Authorization = `Bearer ${decodeURIComponent(session.value)}`;
   }
   return headers;
 }
