@@ -426,9 +426,17 @@ async function establishTenantSession(
   await page.goto(`${DASHBOARD_URL}/auth/login`, { waitUntil: 'domcontentloaded' });
   await page.locator('#login-email').fill(email);
   await page.locator('#login-password').fill(password);
+  const loginResponse = page.waitForResponse(
+    (response) => response.request().method() === 'POST' && response.url().includes('/api/v1/auth/login'),
+    { timeout: 30_000 },
+  );
   await page.locator('form:has(#login-email) button[type="submit"]').click();
+  const authenticated = await loginResponse;
+  expect(authenticated.status(), `connexion dashboard → ${authenticated.status()}`).toBe(200);
   await page.waitForURL(
-    (url) => url.origin === new URL(DASHBOARD_URL).origin && /\/dashboard(?:\/|$)/.test(url.pathname),
+    (url) =>
+      url.origin === new URL(DASHBOARD_URL).origin &&
+      ['/dashboard', '/restaurant'].includes(url.pathname),
     { timeout: 30_000 },
   );
   await expect(page.locator('body')).toBeVisible();
