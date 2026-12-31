@@ -39,7 +39,7 @@ dependencies:
   # Aligne sur leopardo_core (^23.0.0) : des contraintes divergentes sur
   # une dependance path commune cassent la resolution de TOUTES les apps.
   flutter_local_notifications: ^23.2.0
-  sentry_flutter: ^10.9.0
+  sentry_flutter: ^10.10.0
   graphview: ^1.2.1
   leopardo_core:
     path: ../leopardo_core
