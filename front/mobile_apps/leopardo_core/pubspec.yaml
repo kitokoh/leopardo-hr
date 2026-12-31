@@ -42,7 +42,7 @@ dependencies:
   drift_flutter: ^0.3.1
   sqlite3_flutter_libs: ^0.6.0+eol
   path: ^1.9.0
-  sentry_flutter: ^10.9.0
+  sentry_flutter: ^10.10.0
   uuid: ^4.7.0
   url_launcher: ^6.3.3
   # Epingle a 7.4.4 (dernier stable) : 7.5.0 casse le build Kotlin Android
