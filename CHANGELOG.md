@@ -10,6 +10,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Changed
 
+- #10852 — Les ressources web de l’API Laravel utilisent Axios 1.23.0, Vite 8.4.6, laravel-vite-plugin 3.2.2 et PostCSS 8.5.35.
 - #10828 — Le propriétaire peut consulter ses services, boîtes de messagerie et factures dans la console Verinox. Les anciens liens vers les listes de services et de factures proposent de choisir le compte.
 - #10832 — Une source Verinox indisponible ou rattachée au mauvais compte ne bloque plus la lecture des autres rubriques. L’API rejette les valeurs incompatibles avec les contrats web et mobile.
 ### Added
