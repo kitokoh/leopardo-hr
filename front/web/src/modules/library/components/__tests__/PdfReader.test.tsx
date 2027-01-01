@@ -5,11 +5,13 @@ import { PdfReader } from '../PdfReader';
 /**
  * Tests du lecteur PDF (pdf.js).
  *
- * pdf.js est chargé dynamiquement : en environnement jsdom, `import('pdfjs-dist')`
- * échoue (pas de canvas natif). On vérifie donc le comportement de l'interface
- * AVANT chargement du document : barre d'outils, navigation, recherche, et
- * l'état d'erreur propre (jamais un écran blanc ni une exception non gérée).
+ * On provoque l'échec de l'import dynamique pour vérifier la barre d'outils
+ * puis l'état d'erreur, indépendamment du support du canvas sous jsdom.
+ * ResourceActions couvre séparément un document illisible après import réussi.
  */
+jest.mock('pdfjs-dist', () => {
+  throw new Error('Module PDF indisponible');
+});
 
 const copy = {
   page: 'Page',
@@ -37,7 +39,7 @@ describe('PdfReader', () => {
     expect(screen.getByLabelText('Plein écran')).toBeInTheDocument();
     expect(screen.getByLabelText('Rechercher')).toBeInTheDocument();
 
-    // Laisse l'effet de chargement se terminer (pdf.js indisponible sous jsdom).
+    // Laisse l'effet de chargement se terminer.
     await screen.findByText('Impossible de charger le document.');
   });
 
@@ -65,8 +67,6 @@ describe('PdfReader', () => {
   it('affiche un état d’erreur propre si le document ne peut pas être chargé', async () => {
     render(<PdfReader slug="s" title="Mon PDF" fileUrl="/x.pdf" copy={copy} />);
 
-    // pdf.js ne peut pas s'initialiser sous jsdom → l'état d'erreur doit
-    // apparaître, sans exception non gérée.
     expect(await screen.findByText('Impossible de charger le document.')).toBeInTheDocument();
   });
 });
