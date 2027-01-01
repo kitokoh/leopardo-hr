@@ -13,6 +13,7 @@ class DecideSalaryAdvanceRequest extends FormRequest
         return true;
     }
 
+    /** @return array<string, list<string>> */
     public function rules(): array
     {
         return ['decision_comment' => ['nullable', 'string', 'max:1000'], 'repayment_months' => ['nullable', 'integer', 'min:1', 'max:24']];

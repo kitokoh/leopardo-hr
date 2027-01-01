@@ -44,7 +44,9 @@ class WebManagerPagesTest extends TestCase
         $response = $this->actingAs($manager, 'web')->get('/dashboard');
 
         $response->assertOk();
-        $response->assertSee(__('dashboard.manager_dashboard'));
+        $title = __('dashboard.manager_dashboard');
+        $this->assertIsString($title);
+        $response->assertSee($title);
         $response->assertSee($employee->email);
     }
 
@@ -124,7 +126,7 @@ class WebManagerPagesTest extends TestCase
     {
         [$company, $manager] = $this->makeCompanyWithUsers();
 
-        $otherCompany = Company::withoutGlobalScopes()->create([
+        $otherCompany = Company::query()->withoutGlobalScopes()->create([
             'name' => 'Company B',
             'slug' => 'company-b',
             'sector' => 'restaurant',
@@ -138,7 +140,7 @@ class WebManagerPagesTest extends TestCase
             'currency' => 'DZD',
         ]);
 
-        $outsider = Employee::withoutGlobalScopes()->forceCreate([
+        $outsider = Employee::query()->withoutGlobalScopes()->forceCreate([
             'first_name' => 'Other',
             'last_name' => 'User',
             'email' => 'other@company.test',
@@ -157,6 +159,7 @@ class WebManagerPagesTest extends TestCase
         $response->assertNotFound();
     }
 
+    /** @return array{Company, Employee, Employee} */
     private function makeCompanyWithUsers(): array
     {
         $company = Company::query()->create([

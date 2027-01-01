@@ -29,6 +29,8 @@ class TravelSalesSettlementTest extends TestCase
 {
     use RefreshTenantDatabase;
 
+    private Company $companyA;
+
     private function principal(Company $company): Employee
     {
         /** @var Employee $employee */
@@ -224,6 +226,8 @@ class TravelSalesSettlementTest extends TestCase
             $second = $service->settle((string) $this->companyA->id, '2026-09-01', '2026-09-30');
 
             $this->assertNotNull($first);
+            $this->assertNotNull($second);
+            $this->assertSame(15000, $first['confirmed_amount_minor']);
             $this->assertSame($first['confirmed_amount_minor'], $second['confirmed_amount_minor']);
 
             // Rejeu : un SEUL événement (clé période+devise dédupliquée).

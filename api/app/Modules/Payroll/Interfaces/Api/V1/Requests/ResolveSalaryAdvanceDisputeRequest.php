@@ -6,6 +6,7 @@ namespace App\Modules\Payroll\Interfaces\Api\V1\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\In;
 
 /**
  * PA2-PAY-015 — Manager resolves a previously-opened dispute, either by
@@ -21,6 +22,7 @@ class ResolveSalaryAdvanceDisputeRequest extends FormRequest
         return true;
     }
 
+    /** @return array<string, list<string|In>> */
     public function rules(): array
     {
         return [
