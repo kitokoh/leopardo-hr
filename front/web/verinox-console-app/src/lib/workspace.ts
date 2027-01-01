@@ -17,9 +17,13 @@ function amount(minor: unknown, currency: unknown) {
 }
 
 const workspaceDate = /^(\d{4})-(\d{2})-(\d{2})(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,6})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?$/;
-const billingCalendar = new Intl.DateTimeFormat('tr-TR', {
-  day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Istanbul',
+const utcCalendar = new Intl.DateTimeFormat('tr-TR', {
+  day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC',
 });
+
+function isZonedInstant(value: unknown): value is string {
+  return typeof value === 'string' && value.includes('T');
+}
 
 function date(value: unknown) {
   if (typeof value !== 'string' || value.length > 32) return null;
@@ -27,12 +31,12 @@ function date(value: unknown) {
   if (!parts || parts[1] === '0000') return null;
   const day = new Date(value.slice(0, 10));
   if (!Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== value.slice(0, 10)) return null;
-  // Civil dates are already final. Only zoned instants use the billing calendar.
+  // Civil dates are already final. Zoned instants use UTC, not device time.
   if (value.length === 10) return [parts[3], parts[2], parts[1]].join('.');
   const instant = new Date(value);
   if (!Number.isFinite(instant.getTime())) return null;
   const { day: d, month, year } = Object.fromEntries(
-    billingCalendar.formatToParts(instant).map(part => [part.type, part.value]),
+    utcCalendar.formatToParts(instant).map(part => [part.type, part.value]),
   );
   return year.length <= 4 ? [d, month, year.padStart(4, '0')].join('.') : null;
 }
@@ -70,7 +74,8 @@ export function parseWorkspace(payload: unknown) {
   return {
     services: readSection(payload.data.services, 'name', row => {
       const renewal = date(row.renewal_at);
-      return { detail: [renewal ? `Yenileme: ${renewal}` : 'Yenileme tarihi belirtilmedi.'] };
+      const zone = isZonedInstant(row.renewal_at) ? ' (UTC)' : '';
+      return { detail: [renewal ? `Yenileme${zone}: ${renewal}` : 'Yenileme tarihi belirtilmedi.'] };
     }),
     mailboxes: readSection(payload.data.mailboxes, 'address', row => {
       const detail = [];
@@ -84,8 +89,8 @@ export function parseWorkspace(payload: unknown) {
       const paid = row.status === 'paid' && date(row.paid_at);
       const detail = [];
       if (!total) detail.push('Tutar bilgisi gösterilemiyor.');
-      if (due) detail.push(`Son ödeme tarihi: ${due}`);
-      if (paid) detail.push(`Ödeme tarihi: ${paid}`);
+      if (due) detail.push(`Son ödeme tarihi${isZonedInstant(row.due_at) ? ' (UTC)' : ''}: ${due}`);
+      if (paid) detail.push(`Ödeme tarihi${isZonedInstant(row.paid_at) ? ' (UTC)' : ''}: ${paid}`);
       return { amount: total, detail };
     }),
   };

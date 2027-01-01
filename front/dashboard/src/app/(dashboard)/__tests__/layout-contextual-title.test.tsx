@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { apiFetch } from '@/lib/api-client';
+import { trackClientEvent } from '@/lib/client-analytics';
 import DashboardLayout from '../layout';
 
 /**
@@ -113,6 +114,29 @@ beforeEach(() => {
       status: 200,
       json: async () => ({ data: [], meta: { total: 0, unread_count: 0 } }),
     } as Response;
+  });
+});
+
+describe('Arrivée depuis le portail avec un cookie et sans profil local (#10645)', () => {
+  beforeEach(() => {
+    mockPathname = '/dashboard';
+    window.localStorage.removeItem('auth_user');
+  });
+
+  it('restaure le profil du serveur avant de présenter les droits', async () => {
+    render(<DashboardLayout>contenu</DashboardLayout>);
+    expect(await screen.findByText('contenu')).toBeInTheDocument();
+    expect(mockedApiFetch.mock.calls.filter(([path]) => path === '/auth/me')).toHaveLength(1);
+    expect(JSON.parse(window.localStorage.getItem('auth_user')!)).toEqual(managerUser);
+    expect(trackClientEvent).not.toHaveBeenCalledWith('feature_blocked', expect.anything());
+  });
+
+  it('garde les données privées masquées si le profil ne peut pas être chargé', async () => {
+    mockedApiFetch.mockResolvedValueOnce({ ok: false, status: 503 } as Response);
+    render(<DashboardLayout>contenu</DashboardLayout>);
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByText('contenu')).not.toBeInTheDocument();
+    expect(window.localStorage.getItem('auth_user')).toBeNull();
   });
 });
 

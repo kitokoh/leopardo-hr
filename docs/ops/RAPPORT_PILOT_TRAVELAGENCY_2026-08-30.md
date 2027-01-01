@@ -2,7 +2,7 @@
 
 > **Issue :** [TRAVEL-1012 #6125](https://github.com/kitokoh/leopardo-hr/issues/6125) — pilote : tenant synthétique + recette signée + kill switch + rollback.
 > **Date :** 2026-08-30 · **Lot parent :** TRAVEL-051 (#5999) · **Gates :** MAT-018 (#5876) — entrée `travel` de `dev-hub/tools/pilot-gates.json`.
-> **Références :** `docs/ops/RUNBOOK_PILOT_TRAVEL.md` (TRAVEL-1010), `docs/ops/RECETTE_UAT_TRAVEL.md` (TRAVEL-1010), `docs/architecture/maturity/DEP_BC24_TRAVEL_MATURITY.md`, `docs/architecture/maturity/DEP_BC24_TRAVEL_DEEP.md`.
+> **Références :** `docs/ops/RUNBOOK_PILOT_TRAVEL.md` (TRAVEL-1010), `docs/archive/ops/RECETTE_UAT_TRAVEL.md` (recette historique TRAVEL-1010), `docs/architecture/maturity/DEP_BC24_TRAVEL_MATURITY.md`, `docs/architecture/maturity/DEP_BC24_TRAVEL_DEEP.md`.
 
 ## 1. Cadre
 

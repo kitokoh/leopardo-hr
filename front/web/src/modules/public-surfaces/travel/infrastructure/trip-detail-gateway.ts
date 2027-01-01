@@ -13,6 +13,7 @@
  */
 
 import { resolveSurfaceApiBaseUrl } from '../../kernel/infrastructure/api-base';
+import type { TripPrice } from '../domain/booking';
 
 import type { SeatInput, SeatLayoutConfig, SeatStatusValue } from '../domain/seat-layout';
 
@@ -20,16 +21,26 @@ import type { SeatInput, SeatLayoutConfig, SeatStatusValue } from '../domain/sea
 interface RawTripDetail {
   id?: number;
   reference?: string;
+  code?: string;
   origin?: string | null;
   destination?: string | null;
+  origin_city?: { name?: string | null } | null;
+  destination_city?: { name?: string | null } | null;
   departure_at?: string | null;
   arrival_at?: string | null;
+  departure_date?: string | null;
+  departure_time?: string | null;
+  arrival_date?: string | null;
+  arrival_time?: string | null;
   price_minor?: number | null;
   price_from_minor?: number | null;
   currency?: string | null;
+  available_seats?: number | null;
   seats_available?: number | null;
   total_seats?: number | null;
+  seat_layout?: SeatLayoutConfig | null;
   vehicle?: { total_seats?: number | null; seat_layout?: SeatLayoutConfig | null } | null;
+  prices?: unknown;
   seats?: unknown;
 }
 
@@ -46,6 +57,7 @@ export interface TripDetail {
   readonly totalSeats: number;
   readonly seatLayout: SeatLayoutConfig | null;
   readonly seats: readonly SeatInput[];
+  readonly prices: readonly TripPrice[];
 }
 
 const SEAT_STATUSES: readonly SeatStatusValue[] = [
@@ -97,6 +109,59 @@ function normalizeSeats(raw: unknown): SeatInput[] {
   });
 }
 
+function normalizePrices(raw: unknown): TripPrice[] {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+
+  return raw.flatMap((entry) => {
+    if (typeof entry !== 'object' || entry === null) {
+      return [];
+    }
+
+    const record = entry as {
+      class_id?: unknown;
+      adult_price_minor?: unknown;
+      child_price_minor?: unknown;
+      currency?: unknown;
+    };
+
+    const childPrice = record.child_price_minor;
+
+    if (
+      typeof record.class_id !== 'number' ||
+      !Number.isSafeInteger(record.class_id) ||
+      record.class_id <= 0 ||
+      typeof record.adult_price_minor !== 'number' ||
+      !Number.isSafeInteger(record.adult_price_minor) ||
+      record.adult_price_minor < 0 ||
+      (childPrice !== null && childPrice !== undefined &&
+        (typeof childPrice !== 'number' || !Number.isSafeInteger(childPrice) || childPrice < 0)) ||
+      typeof record.currency !== 'string' ||
+      record.currency.trim() === ''
+    ) {
+      return [];
+    }
+
+    return [{
+      classId: record.class_id,
+      adultPriceMinor: record.adult_price_minor,
+      childPriceMinor: typeof childPrice === 'number' ? childPrice : record.adult_price_minor,
+      currency: record.currency,
+    }];
+  });
+}
+
+function localDateTime(
+  date: string | null | undefined,
+  time: string | null | undefined,
+): string | null {
+  const parts = [date, time].filter(
+    (part): part is string => typeof part === 'string' && part !== '',
+  );
+  return parts.length === 0 ? null : parts.join(' ');
+}
+
 /** Traduit un trajet détaillé brut vers le modèle de la vitrine. */
 export function toTripDetail(raw: RawTripDetail): TripDetail {
   const totalSeats =
@@ -108,16 +173,17 @@ export function toTripDetail(raw: RawTripDetail): TripDetail {
 
   return {
     reference: raw.reference ?? String(raw.id ?? ''),
-    origin: raw.origin ?? '',
-    destination: raw.destination ?? '',
-    departureAt: raw.departure_at ?? null,
-    arrivalAt: raw.arrival_at ?? null,
+    origin: raw.origin ?? raw.origin_city?.name ?? '',
+    destination: raw.destination ?? raw.destination_city?.name ?? '',
+    departureAt: raw.departure_at ?? localDateTime(raw.departure_date, raw.departure_time),
+    arrivalAt: raw.arrival_at ?? localDateTime(raw.arrival_date, raw.arrival_time),
     priceMinor: raw.price_minor ?? raw.price_from_minor ?? null,
     currency: raw.currency ?? null,
-    seatsAvailable: raw.seats_available ?? null,
+    seatsAvailable: raw.available_seats ?? raw.seats_available ?? null,
     totalSeats,
-    seatLayout: raw.vehicle?.seat_layout ?? null,
+    seatLayout: raw.seat_layout ?? raw.vehicle?.seat_layout ?? null,
     seats: normalizeSeats(raw.seats),
+    prices: normalizePrices(raw.prices),
   };
 }
 
@@ -126,7 +192,7 @@ export async function loadTripDetail(id: string | number): Promise<TripDetail | 
   try {
     const response = await fetch(
       `${resolveSurfaceApiBaseUrl()}/public/travel/marketplace/trips/${encodeURIComponent(String(id))}`,
-      { headers: { Accept: 'application/json' }, next: { revalidate: 30 } },
+      { headers: { Accept: 'application/json' }, cache: 'no-store' },
     );
 
     if (!response.ok) {

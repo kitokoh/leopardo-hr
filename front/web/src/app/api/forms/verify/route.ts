@@ -6,12 +6,21 @@ import { RateLimiter, sanitizeEmail } from '@/modules/vitrine/lib/validation';
 import { areFormsEnabled, formsDisabledResponse, getClientIp } from '../_lib/lead-capture';
 
 /**
- * Cookie de session — mêmes nom/attributs que `app/api/v1/auth/login/route.ts`
- * pour que le proxy du dashboard (`leopardo_token`, cf. `proxy.ts`)
- * reconnaisse immédiatement la session après la vérification du code.
+ * Cookie de session — l'OTP ouvre une session dans l'espace public et dans
+ * front/dashboard, dont l'API proxy utilise son propre nom de cookie.
  */
 const COOKIE_NAME = 'leopardo_token';
+const DASHBOARD_COOKIE_NAME = 'leopardo_dashboard_token';
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 jours — session glissante (#7491), alignée sur SANCTUM_TOKEN_EXPIRATION
+
+function authCookieDomain(hostname: string): string | undefined {
+  // Les apps publiques et dashboard sont sur des sous-domaines Leopardo.
+  // Les environnements locaux et les domaines de clients restent host-only.
+  const host = hostname.toLowerCase();
+  return host === 'leopardo-rh.com' || host.endsWith('.leopardo-rh.com')
+    ? '.leopardo-rh.com'
+    : undefined;
+}
 
 const rateLimiter = new RateLimiter(10, 15 * 60 * 1000);
 
@@ -74,8 +83,8 @@ export async function POST(request: NextRequest) {
 
     // Auto-connexion : le backend émet un jeton de session après vérification
     // du code (l'utilisateur n'a jamais choisi de mot de passe). On le pose en
-    // cookie httpOnly — jamais exposé au JavaScript de la page — exactement
-    // comme le fait /api/v1/auth/login, puis on le retire de la réponse JSON.
+    // cookies httpOnly — jamais exposés au JavaScript — puis on le retire de
+    // la réponse JSON.
     const data = (trialData.data ?? {}) as Record<string, unknown>;
     const token = typeof data.token === 'string' && data.token.length > 0 ? data.token : null;
 
@@ -84,13 +93,17 @@ export async function POST(request: NextRequest) {
         request.nextUrl.protocol === 'https:' ||
         process.env.NODE_ENV === 'production';
       const cookieStore = await cookies();
-      cookieStore.set(COOKIE_NAME, token, {
+      const domain = authCookieDomain(request.nextUrl.hostname);
+      const options = {
         httpOnly: true,
         secure: isSecure,
-        sameSite: 'strict',
+        sameSite: 'strict' as const,
         maxAge: COOKIE_MAX_AGE,
         path: '/',
-      });
+        ...(domain ? { domain } : {}),
+      };
+      cookieStore.set(COOKIE_NAME, token, options);
+      cookieStore.set(DASHBOARD_COOKIE_NAME, token, options);
     }
 
     const { token: _stripped, ...safeData } = data;

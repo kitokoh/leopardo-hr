@@ -4,8 +4,15 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ## [Unreleased] — isolation tenant et idempotence des paiements
 
+### Tests & CI
+
+- #10645 — À l’arrivée depuis Zeat ou Gvoyage, le tableau de bord restaure le profil avec le cookie de session avant de vérifier les droits. La recette suit le délai anti-spam, lit le message complet dans Mailpit et échoue si l’espace reste verrouillé après inscription.
+- #10645 — Après chaque CTA réel, la recette Playwright crée un compte neuf par pack, valide le vrai OTP reçu par Mailpit et exige une session établie. Zeat fait ensuite passer une commande UAT isolée de la caisse à la cuisine et vérifie l’isolation entre établissements. Gvoyage réserve depuis son checkout réel puis le workflow relit la réservation et le siège dans PostgreSQL isolé. Les lectures loopback gardent le chemin navigateur natif; le garde annule les redirections et refuse les origines hors liste, les écritures restent derrière les routes exactes autorisées et le rapport d’échec conserve les erreurs runtime, l’état React et le statut du stockage navigateur.
+- #5146 — Les parcours du funnel qui écrivent des comptes ou employés s'exécutent sur PostgreSQL isolé et Mailpit loopback. Le garde refuse les cibles distantes et le rapport JUnit échoue si un scénario attendu manque ou est skippé ; les smokes publics restent en lecture seule.
+
 ### Documentation
 
+- #10645 — Documenter les origines loopback, les fixtures synthétiques, les assertions Zeat/Gvoyage et les preuves conservées par la recette navigateur isolée.
 - #10847 — Spécifier les parcours de boîtes professionnelles Verinox, accès au webmail et distinction avec les notifications.
 
 ### Changed
@@ -16,7 +23,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 ### Added
 
 - #10824 — Dans Verinox mobile, le propriétaire consulte ses échéances, les quotas de messagerie et les montants en TRY. Il peut demander de l’aide pour le compte ou une fiche. Une session expirée ferme les écrans privés.
-- #10838 — Les dates de renouvellement, de paiement et d’échéance Verinox restent identiques sur le web et dans l’application, même en voyage. Les deux interfaces écartent les montants qui dépassent la précision du contrat.
+- #10838 — Les dates civiles Verinox restent inchangées et les horodatages zonés s’affichent en UTC sur le web et dans l’application, sans suivre le fuseau de l’appareil. Mobile cible le nom IANA `Etc/UTC`, présent dans les variantes livrées de la base fuseau. Les deux interfaces écartent aussi les montants qui dépassent la précision du contrat.
 
 ### Fixed
 
@@ -63,6 +70,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### TravelAgency
 
+- #10645 — La fiche Gvoyage ouvre désormais le checkout sur la vitrine monolithique et sur l’application de distribution autonome. Il lit les tarifs, villes et sièges du contrat marketplace puis crée une réservation idempotente.
 - #10817 — Gvoyage et l’Admin affichent les montants de réservation selon l’exposant qualifié (0, 2 ou 3) et la locale active; une devise absente ou non qualifiée n’est pas convertie par défaut.
 - #10793 — Les tarifs de trajet exigent une devise ISO prise en charge et cohérente avant publication ou réservation; les imports, conversions, parcours aller-retour et réponses publiques appliquent le même contrat sans réécrire les montants historiques.
 - #10718 — Les listes de comptes corporate et de devis sont paginées en SQL avec tri stable, métadonnées explicites et portée par société; les tests vérifient l’absence de fuite et la traversée complète de 65 lignes.
@@ -84,6 +92,8 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 - #10803 — `nesbot/carbon` passe de 3.16.1 à 3.17.0 pour corriger les deux avis CPU (GHSA-5cvh-686p-h46c et GHSA-3hfg-7jjg-93f8); l’audit Composer verrouillé est vert.
 - #9981 — Le plafond documentaire compte les fichiers actifs; les 195 documents historiques restent dans l’inventaire sans consommer ce plafond. La mesure main est de 1 747 actifs sur 1 942 fichiers Markdown.
 - #10764 — Les smokes Khedma et des sept vitrines comptent le chrome public marqué, pas les balises `<header>` / `<footer>` du contenu. Le smoke local Gvoyage vérifie aussi `/` et `/billets` avant publication; les duplications restent bloquantes.
+- Les actions GitHub de lint, sécurité, analyse PHP et Flutter, ainsi que Lighthouse, utilisent des versions maintenues.
+- Le contrat Playwright Zeat/Gvoyage est branché à la recette isolée : les pages réelles sont servies sur quatre origines loopback, les redirections intermédiaires sont refusées et les résultats exigent les deux scénarios sans skip (#10645).
 
 - #9978 / #7961 — Le jalon de baseline PHPStan a été recalé sur la mesure du 25/12/2026 : 2 383 occurrences après une baisse de 194 en quatre semaines. L’objectif reste -30 % (2 577 -> 1 804) avec une échéance au 19/03/2027; le cliquet anti-croissance reste inchangé.
 - #10778 — Les jobs PHPStan Strict et Modules réutilisent les archives Composer avec une clé liée au hash exact de `api/composer.lock` et à PHP 8.4; l’installation et les analyses restent exécutées, sans cache `vendor` ni clé de restauration large.

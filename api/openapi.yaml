@@ -89183,9 +89183,12 @@ components:
       type: string
       nullable: true
       description: >-
-        Calendar dates keep their original day. Timestamps must include a zone
-        and are displayed in Europe/Istanbul for the current TRY offer.
-        The server rejects invalid calendar dates.
+        Date-only values (YYYY-MM-DD) are civil calendar days and remain
+        unchanged. Zoned ISO timestamps are instants and clients display their
+        calendar day in UTC; device timezone never changes a contractual due
+        day. If billing adopts an account-specific timezone, the API must return
+        that trusted timezone explicitly before clients use it. The server
+        rejects invalid calendar dates.
       pattern: '^(?!0000)\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,6})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?$'
     VerinoxCustomerWorkspaceItem:
       type: object

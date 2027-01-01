@@ -106,6 +106,9 @@ class CustomerWorkspaceScreen extends ConsumerWidget {
   Widget _serviceTile(Map<String, dynamic> item) {
     final name = _text(item['name']) ?? 'Hizmet';
     final renewal = formatWorkspaceDate(item['renewal_at']);
+    final renewalLabel = isWorkspaceInstant(item['renewal_at'])
+        ? 'Yenileme (UTC)'
+        : 'Yenileme';
     final type = switch (item['service_type']) {
       'domain' => 'Alan adı',
       'hosting' => 'Hosting',
@@ -121,7 +124,7 @@ class CustomerWorkspaceScreen extends ConsumerWidget {
         if (type != null) 'Hizmet türü: $type',
         renewal == null
             ? 'Yenileme tarihi belirtilmedi.'
-            : 'Yenileme: $renewal',
+            : '$renewalLabel: $renewal',
       ],
       category: switch (item['service_type']) {
         'domain' => 'domain',
@@ -154,14 +157,20 @@ class CustomerWorkspaceScreen extends ConsumerWidget {
     final paid = item['status'] == 'paid'
         ? formatWorkspaceDate(item['paid_at'])
         : null;
+    final dueLabel = isWorkspaceInstant(item['due_at'])
+        ? 'Son ödeme tarihi (UTC)'
+        : 'Son ödeme tarihi';
+    final paidLabel = isWorkspaceInstant(item['paid_at'])
+        ? 'Ödeme tarihi (UTC)'
+        : 'Ödeme tarihi';
     final amount = formatInvoiceTotal(item['total_minor'], item['currency']);
     return _entry(
       title: number,
       summary: [_status(item['status']), ?amount].join(' · '),
       details: [
         if (amount == null) 'Tutar bilgisi gösterilemiyor.',
-        if (due != null) 'Son ödeme tarihi: $due',
-        if (paid != null) 'Ödeme tarihi: $paid',
+        if (due != null) '$dueLabel: $due',
+        if (paid != null) '$paidLabel: $paid',
         if (item['pdf_available'] == true) 'Fatura belgesi hazır.',
         if (const {'open', 'overdue', 'unpaid'}.contains(item['status']))
           'Uygulama üzerinden ödeme henüz kullanılamıyor.',

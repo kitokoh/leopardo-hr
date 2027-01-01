@@ -9,7 +9,9 @@ on:
     # enfilait donc quand même les jobs de ce workflow (dont `mobile-apps-guard`,
     # inconditionnel). Les `paths` ci-dessous sont le miroir EXACT de ceux de
     # `push` — ils contiennent tout ce qui peut modifier la chaîne mobile :
-    # `front/mobile_apps/**`, les validateurs `dev-hub/tools/validate-mobile-*.ps1`,
+    # `front/mobile_apps/**`, le fixture calendrier partagé
+    # `front/fixtures/verinox-workspace.json`, les validateurs
+    # `dev-hub/tools/validate-mobile-*.ps1`,
     # les outils de garde, l'action composite partagée
     # `.github/actions/setup-flutter-android` (leçon #7519, qui a cassé la chaîne
     # sans qu'aucune PR ne le voie) et **le fichier de workflow lui-même** — sans
@@ -21,6 +23,7 @@ on:
     # les jobs lourds, cf. #6928).
     paths:
       - 'front/mobile_apps/**'
+      - 'front/fixtures/verinox-workspace.json'
       - 'dev-hub/tools/validate-mobile-apps-split.ps1'
       - 'dev-hub/tools/validate-mobile-release-readiness.ps1'
       - 'dev-hub/tools/validate-mobile-runtime-smoke.ps1'
@@ -49,6 +52,7 @@ on:
     branches: [main]
     paths:
       - 'front/mobile_apps/**'
+      - 'front/fixtures/verinox-workspace.json'
       - 'dev-hub/tools/validate-mobile-apps-split.ps1'
       - 'dev-hub/tools/validate-mobile-release-readiness.ps1'
       - 'dev-hub/tools/validate-mobile-runtime-smoke.ps1'
@@ -110,6 +114,7 @@ jobs:
           filters: |
             mobile:
               - 'front/mobile_apps/**'
+              - 'front/fixtures/verinox-workspace.json'
               - 'api/app/Modules/HR/Infrastructure/Services/MobileExperienceService.php'
               - '.github/workflows/mobile-apps-ci.yml'
               - '.github/workflows/verinox-android-release-build.yml'

@@ -1,6 +1,9 @@
 import type { FullResult, Reporter, Suite } from '@playwright/test/reporter';
 
-const required = ['Zeat — accueil et liens pro', 'Gvoyage — accueil et liens pro'];
+const required = [
+  'Zeat — vitrine, caisse et cuisine isolées',
+  'Gvoyage — vitrine et liens pro',
+];
 
 export default class RequireProHandoffResults implements Reporter {
   private checks: ReturnType<Suite['allTests']> = [];
@@ -18,7 +21,7 @@ export default class RequireProHandoffResults implements Reporter {
         matching[0].results[0].status === 'passed';
     });
     if (!exact) {
-      console.error('Recette lecture seule incomplète : les deux métiers doivent passer, sans skip ni filtre.');
+      console.error('Recette isolée incomplète : les deux métiers doivent passer, sans skip ni filtre.');
       return { status: 'failed' as const };
     }
   }

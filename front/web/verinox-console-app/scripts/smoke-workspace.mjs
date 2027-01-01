@@ -16,14 +16,15 @@ function load(name, context = {}) {
 const workspace = load('workspace');
 const fixtures = JSON.parse(readFileSync(new URL('../../../fixtures/verinox-workspace.json', import.meta.url), 'utf8'));
 for (const [input, expected] of fixtures.dates) {
+  const zone = typeof input === 'string' && input.includes('T') ? ' (UTC)' : '';
   const { invoices, services } = workspace.parseWorkspace({ data: {
     services: { status: 'available', items: [{ name: 'Domain', status: 'active', renewal_at: input }] },
     invoices: { status: 'available', items: [{
       number: 'VX', status: 'paid', currency: 'TRY', total_minor: 0, due_at: input, paid_at: input,
     }] },
   } });
-  assert.equal(services.items[0].detail.join(''), expected ? `Yenileme: ${expected}` : 'Yenileme tarihi belirtilmedi.');
-  assert.equal(invoices.items[0].detail.join('/'), expected ? `Son ödeme tarihi: ${expected}/Ödeme tarihi: ${expected}` : '');
+  assert.equal(services.items[0].detail.join(''), expected ? `Yenileme${zone}: ${expected}` : 'Yenileme tarihi belirtilmedi.');
+  assert.equal(invoices.items[0].detail.join('/'), expected ? `Son ödeme tarihi${zone}: ${expected}/Ödeme tarihi${zone}: ${expected}` : '');
 }
 for (const [total_minor, expected] of fixtures.totals) {
   const { invoices } = workspace.parseWorkspace({ data: {

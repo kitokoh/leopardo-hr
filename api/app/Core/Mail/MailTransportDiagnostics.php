@@ -142,7 +142,10 @@ final class MailTransportDiagnostics
     {
         return [
             'mailgun' => ['MAILGUN_DOMAIN' => 'domain', 'MAILGUN_SECRET' => 'secret'],
-            'smtp' => ['MAIL_HOST' => 'host', 'MAIL_PORT' => 'port', 'MAIL_USERNAME' => 'username'],
+            // SMTP servers may allow unauthenticated delivery (including the
+            // isolated Mailpit used by E2E). Host and port are mandatory;
+            // username/password are optional transport credentials.
+            'smtp' => ['MAIL_HOST' => 'host', 'MAIL_PORT' => 'port'],
             'ses' => ['AWS_ACCESS_KEY_ID' => 'key', 'AWS_SECRET_ACCESS_KEY' => 'secret'],
         ];
     }
