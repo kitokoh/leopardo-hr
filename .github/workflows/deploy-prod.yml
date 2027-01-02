@@ -156,44 +156,9 @@ jobs:
         env:
           TAG: ${{ steps.tag.outputs.tag }}
           REVISION: ${{ steps.tag.outputs.revision }}
-          TARGET: ${{ steps.scope.outputs.target }}
-          TARGETED: ${{ steps.scope.outputs.targeted }}
-          PREVIEW: ${{ steps.scope.outputs.preview }}
         run: |
           set -euo pipefail
           TAG_COMMIT=$(git rev-parse "${REVISION}^{commit}")
-          if [[ "${TARGETED}" == "true" && "${PREVIEW}" == "false" ]]; then
-            if ! git cat-file -e "${TAG_COMMIT}:infra/cloudflare/smoke-professional-surface.mjs" ||
-              ! git grep -q 'NEXT_PUBLIC_PORTAL_APP_URL' "${TAG_COMMIT}" -- front/web/src/lib/dashboard-app-url.ts; then
-              echo "::error::Le candidat ne contient pas le contrôle des liens professionnels."
-              exit 1
-            fi
-            case "${TARGET}" in
-              zeat-only|gvoyage-only|zeat-gvoyage) required_apps=(restaurant travel) ;;
-              tijaroq-only|daryli-only|tijaroq-daryli) required_apps=(retail trade) ;;
-              rouvana-pharmax-rimaya) required_apps=(hospitality pharmacy vtc) ;;
-              khedma-only) required_apps=(careers) ;;
-              *) exit 1 ;;
-            esac
-            for app in "${required_apps[@]}"; do
-              if [[ "${app}" == careers ]]; then
-                if ! git grep -q "NEXT_PUBLIC_STANDALONE_TENANT_SURFACE: [\"']careers[\"']" "${TAG_COMMIT}" -- front/web/careers-app/next.config.ts ||
-                  ! git grep -Fq "candidatePath: '/emploi/suivi'" "${TAG_COMMIT}" -- infra/cloudflare/surface-smoke-contracts.mjs ||
-                  ! git cat-file -e "${TAG_COMMIT}:infra/cloudflare/smoke-careers-surface.mjs"; then
-                  echo "::error::Le candidat ne contient pas le contrat GET Khedma."
-                  exit 1
-                fi
-                continue
-              fi
-              pack="${app}"
-              if [[ "${app}" == travel ]]; then pack=agence-de-voyage; fi
-              if ! git grep -q "NEXT_PUBLIC_STANDALONE_TENANT_SURFACE: [\"']${app}[\"']" "${TAG_COMMIT}" -- "front/web/${app}-app/next.config.ts" ||
-                ! git grep -Fq "pack: '${pack}'" "${TAG_COMMIT}" -- infra/cloudflare/smoke-professional-surface.mjs; then
-                echo "::error::Le candidat ne contient pas le raccordement de ${app}."
-                exit 1
-              fi
-            done
-          fi
           echo "tag_commit=${TAG_COMMIT}" >> "$GITHUB_OUTPUT"
 
           git fetch origin main --quiet
@@ -320,7 +285,7 @@ jobs:
         run: |
           set -euo pipefail
           node --test infra/cloudflare/surface-release.test.mjs
-          MATRIX=$(node infra/cloudflare/plan-surface-release.mjs "${TARGET}")
+          MATRIX=$(node infra/cloudflare/plan-surface-release.mjs "${TARGET}" --candidate "${CANDIDATE_SHA}")
           echo "matrix=${MATRIX}" >> "$GITHUB_OUTPUT"
           {
             echo "### Plan Cloudflare — ${TARGET}, ${CANDIDATE_SHA}"
@@ -1070,11 +1035,14 @@ jobs:
 
   deploy-surfaces-prod:
     name: Deploy ${{ matrix.vertical }} surface to Cloudflare Workers
-    needs: [verify, deploy-api-vps, approve-targeted-surfaces]
+    # Le contrôle des parcours lit les formulaires du portail et du dashboard publiés.
+    needs: [verify, deploy-api-vps, approve-targeted-surfaces, deploy-web-prod, deploy-dashboard-prod]
     if: >-
       always() &&
       needs.verify.result == 'success' &&
       needs.verify.outputs.deploy_surfaces == 'true' &&
+      (needs.verify.outputs.deploy_fronts == 'false' ||
+        (needs.deploy-web-prod.result == 'success' && needs.deploy-dashboard-prod.result == 'success')) &&
       needs.verify.outputs.preview != 'true' &&
       (needs.verify.outputs.targeted == 'false' || needs.approve-targeted-surfaces.result == 'success') &&
       (needs.deploy-api-vps.result == 'success' || needs.verify.outputs.deploy_api == 'false')
@@ -1276,9 +1244,9 @@ jobs:
             echo "::notice::Mode preview : aucune image, aucun service de production et aucun statut Deployment ne sont modifiés."
           fi
 
-          if [[ "${{ needs.verify.outputs.targeted }}" == "true" && "${{ needs.verify.outputs.preview }}" != "true" &&
+          if [[ "${{ needs.verify.outputs.deploy_surfaces }}" == "true" && "${{ needs.verify.outputs.preview }}" != "true" &&
                 "${{ needs.deploy-surfaces-prod.result }}" != "success" ]]; then
-            echo "::error::Publication ciblée non validée : aucun résultat positif pour les vitrines demandées."
+            echo "::error::Publication non validée pour les vitrines demandées."
             exit 1
           fi
 

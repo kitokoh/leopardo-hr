@@ -283,6 +283,10 @@ l’API Leopardo, afin que les releases Semel ultérieures ne le suppriment pas.
   `target=all`. `surfaces-only` ne met à jour ni l'API ni le portail Salon ;
   `fronts-only` ne met pas à jour l'API. Le déploiement mobile de
   `leopardo_public` suit son workflow de distribution mobile séparé.
+- Les huit vitrines utilisent par défaut les mêmes adresses `workers.dev`
+  en publication groupée et ciblée. Vérifier le [plan des vitrines](PUBLIC_SURFACES_DEPLOY.md)
+  en prévisualisation avant de publier. Les cibles `all` et `fronts-only` attendent
+  le succès du portail et du tableau de bord avant de publier les vitrines.
 - Les domaines personnalisés doivent déjà être reliés aux Workers dans le
   compte Cloudflare Fronts et répondre en HTTPS avant d'être annoncés comme
   disponibles. Le déploiement du Worker et son URL `workers.dev` ne prouvent

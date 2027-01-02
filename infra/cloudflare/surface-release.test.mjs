@@ -3,7 +3,7 @@ import test from 'node:test';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { surfaceConfig, surfacePlan, httpsOrigin } from './plan-surface-release.mjs';
+import { surfaceConfig, surfacePlan, httpsOrigin, verifySurfaceCandidate } from './plan-surface-release.mjs';
 import { smokeSurface, smokeSurfaceWithRetry } from './smoke-professional-surface.mjs';
 import { smokeCareersSurface } from './smoke-careers-surface.mjs';
 import { requireExpectedWorkerVersion, requireSingleVersionFullTraffic, selectActiveWorkerDeployment } from './read-active-worker-deployment.mjs';
@@ -37,7 +37,12 @@ test('all public plans have complete smoke contracts, including the dedicated Kh
   }
   const allVerticals = ['restaurant', 'retail', 'hospitality', 'trade', 'travel', 'pharmacy', 'vtc', 'careers'];
   for (const target of ['all', 'fronts-only', 'surfaces-only']) {
-    assert.deepEqual(surfacePlan(target).include.map(({ vertical }) => vertical), allVerticals);
+    const plan = surfacePlan(target).include;
+    assert.deepEqual(plan.map(({ vertical }) => vertical), allVerticals);
+    for (const entry of plan) {
+      assert.equal(entry.site_url, `https://${entry.worker_name}.leopardo-prod.workers.dev`);
+      assert.deepEqual(entry, surfaceConfig(entry.vertical));
+    }
   }
   assert.deepEqual(surfacePlan('api-only').include, []);
   assert.deepEqual(surfacePlan('preflight').include, []);
@@ -111,6 +116,24 @@ test('Khedma publication proof keeps the exact Worker stable while its two publi
     { path: '/emploi/suivi', method: 'GET' },
   ]);
 });
+test('the production plan checks the selected candidate and rejects crossed or missing contracts', () => {
+  const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+  const all = surfacePlan('fronts-only');
+  verifySurfaceCandidate(all, read);
+  assert.throws(() => verifySurfaceCandidate(all,
+    path => read(path).replace("pack: 'agence-de-voyage'", "pack: 'restaurant'")), /travel/);
+  assert.throws(() => verifySurfaceCandidate(all,
+    path => read(path).replaceAll('CAREERS_SURFACE', 'UNKNOWN')), /Khedma/);
+  assert.throws(() => verifySurfaceCandidate(all,
+    path => read(path).replaceAll('@web/app/emploi/suivi/page', 'unknown')), /Khedma/);
+  assert.throws(() => verifySurfaceCandidate(all,
+    path => read(path).replaceAll('NEXT_PUBLIC_PORTAL_APP_URL', 'UNKNOWN')), /professionnels/);
+  verifySurfaceCandidate(surfacePlan('zeat-gvoyage'), path => {
+    assert.doesNotMatch(path, /careers-app/);
+    return read(path);
+  });
+});
+
 test('authorized HTTPS origins reject malformed and unapproved overrides before a matrix is returned', () => {
   assert.equal(surfaceConfig('pharmacy').worker_name, 'leopardo-pharmacy-prod');
   const env = {
@@ -120,6 +143,12 @@ test('authorized HTTPS origins reject malformed and unapproved overrides before 
   const [zeat, travel] = surfacePlan('zeat-gvoyage', env).include;
   assert.equal(zeat.site_url, 'https://restaurants.leopardo.app');
   assert.equal(travel.site_url, 'https://voyages.leopardo.app');
+  for (const target of ['all', 'fronts-only', 'surfaces-only']) {
+    const plan = surfacePlan(target, env).include;
+    assert.deepEqual(plan.find(entry => entry.vertical === 'restaurant'), zeat);
+    assert.deepEqual(plan.find(entry => entry.vertical === 'travel'), travel);
+    assert.throws(() => surfacePlan(target, { ZEAT_SITE_URL: env.GVOYAGE_SITE_URL }), /non autorisée/);
+  }
   for (const raw of [
     'http://a.example', 'https://u@a.example', 'https://a.example/path',
     'https://a.example#x', 'https://a.example/?q=1', 'not a URL',
@@ -496,10 +525,16 @@ test('GitHub Deployment registration is ordered after exact publication proof an
   const publishStep = deployWorkflow.indexOf('- name: Build & deploy ${{ matrix.vertical }} to Cloudflare Workers');
   assert.ok(planStep >= 0 && publishStep > planStep);
   assert.match(deployWorkflow.slice(planStep, publishStep), /node --test infra\/cloudflare\/surface-release\.test\.mjs/);
-  assert.match(deployWorkflow.slice(planStep, publishStep), /node infra\/cloudflare\/plan-surface-release\.mjs/);
+  const planSource = deployWorkflow.slice(planStep, deployWorkflow.indexOf('  vps-preflight:', planStep));
+  assert.ok(planSource.includes('node infra/cloudflare/plan-surface-release.mjs "${TARGET}" --candidate "${CANDIDATE_SHA}"'));
+  assert.ok(planSource.includes('CANDIDATE_SHA: ${{ steps.verify.outputs.tag_commit }}'));
   const surfaceJobStart = deployWorkflow.indexOf('  deploy-surfaces-prod:');
-  const surfaceJob = deployWorkflow.slice(surfaceJobStart, surfaceJobStart + 900);
+  const surfaceJob = deployWorkflow.slice(surfaceJobStart, deployWorkflow.indexOf('    concurrency:', surfaceJobStart));
   assert.match(surfaceJob, /needs: \[verify,/);
+  assert.match(surfaceJob, /needs: \[.*deploy-web-prod, deploy-dashboard-prod/);
+  assert.ok(surfaceJob.includes("needs.verify.outputs.deploy_fronts == 'false' ||"));
+  assert.ok(surfaceJob.includes("needs.deploy-web-prod.result == 'success' && needs.deploy-dashboard-prod.result == 'success'"));
+  assert.match(deployWorkflow, /needs\.verify\.outputs\.deploy_surfaces }}".*== "true".*preview }}".*!= "true" &&\s+"\${{ needs\.deploy-surfaces-prod\.result }}" != "success"/);
   assert.match(surfaceJob, /needs\.verify\.result == 'success'/);
   assert.match(surfaceJob, /fromJSON\(needs\.verify\.outputs\.matrix/);
   const deployProof = deployWorkflow.indexOf('- name: Verify professional entrypoints');

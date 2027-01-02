@@ -89,12 +89,26 @@ HTML publié devra être recontrôlé après la prochaine version autorisée.
    Rejouer les GET de validation ; ne pas republier l'ensemble de la
    matrice ni changer de DNS pour un retour arrière.
 
-Les valeurs par défaut sont les deux Workers existants et le portail /
-Pro Dashboard en `workers.dev`. Pour une future bascule, les variables
+Les plans ciblés et les plans groupés (`all`, `fronts-only`, `surfaces-only`)
+utilisent les mêmes adresses `workers.dev` pour les huit vitrines, le portail et
+le tableau de bord. Pour une future bascule, les variables
 `PROD_ZEAT_SITE_URL`, `PROD_GVOYAGE_SITE_URL`,
 `PROD_SURFACES_PORTAL_ORIGIN` et `PROD_SURFACES_DASHBOARD_ORIGIN` dans
 GitHub permettent de choisir des origines HTTPS sans chemin. Le workflow
 ne crée aucun domaine, aucun enregistrement DNS ni rattachement Cloudflare.
+
+Avant la publication, vérifier le plan du commit retenu, depuis la racine
+du dépôt et avec les mêmes variables que dans le workflow.
+
+```sh
+node infra/cloudflare/plan-surface-release.mjs fronts-only --candidate "$(git rev-parse HEAD)"
+```
+
+La prévisualisation GitHub lit les fichiers du commit sélectionné. Elle vérifie
+le pack de chaque vitrine professionnelle dans `surface-smoke-contracts.mjs`
+et les routes candidat de Khedma. Elle ne contacte aucun Worker. En cas de
+publication groupée, les tests des vitrines attendent le déploiement du
+portail et du tableau de bord dont ils vérifient les formulaires.
 
 ## Khedma : contrat candidat et chrome unique (#10764)
 
