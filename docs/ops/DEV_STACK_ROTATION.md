@@ -3,10 +3,7 @@
 > Épic #8659. Sous-issues : #8660 (registre+doc), #8661 (keepalive),
 > #8662 (bascule manuelle), #8663 (bascule auto), #8664 (worker + blueprint B).
 >
-> **Périmètre : tier DEV uniquement.** La prod (render.prod.yaml,
-> deploy-prod.yml, promotion par tag validé) est hors de portée de tout ce
-> qui suit — elle reste déployée uniquement quand un palier de stabilisation
-> est atteint et qu'un tag `vX.Y.Z` est créé.
+> Ce guide concerne le développement. La [production sur VDS et Cloudflare](PRODUCTION_VPS_CLOUDFLARE.md) suit une procédure distincte.
 
 ---
 
@@ -47,8 +44,10 @@ base Neon ; une bascule ne migre aucune donnée, elle re-seed si demandé
 script de bascule (le fichier registre, lui, s'aligne en PR — protection de
 branche ; le watchdog lit l'état courant depuis les variables).
 
-État au 2026-10-17 : stack **a** = existante, `suspended` (quota, reset le
-1er du mois) ; stacks **b**/**c** = `planned` (comptes à créer, § 7).
+Au 2 janvier 2027, **A** sert l’API de développement. B ne répondait pas à
+la dernière sonde. Le portail C sert une version antérieure et son raccordement
+au mécanisme de rotation reste à compléter. Avant toute bascule, vérifier
+le projet Vercel de destination et la version servie par son proxy.
 
 ## 3. Quotas gratuits — la carte des pièges
 
@@ -143,10 +142,17 @@ appelle le workflow de bascule (`seed=true`). Garde-fous :
 - rapport systématique en issue `[dev-switch]` (succès ET échec) ;
 - si aucune cible : **alerte sans bascule** (issue d'alerte).
 
-Effet de bord vertueux : `deploy-main.yml` déploie désormais sur **toutes
-les stacks dont le hook est configuré** (fan-out) — la stack standby est
-toujours sur le dernier `main`, la bascule n'a aucun rattrapage de code à
-faire. Seul l'échec du hook de la stack ACTIVE fait échouer le pipeline.
+Un push sur `main` vérifie les conditions du déploiement. Le lancement manuel
+de `deploy-main.yml` envoie une demande aux stacks dont le hook est configuré.
+Vérifier la version sur chaque cible utilisée. Un HTTP 200 du hook confirme
+la réception de la demande, sans garantir le démarrage de la nouvelle instance.
+
+La commande locale met à jour les variables GitHub. Le workflow **Dev Stack
+Switch** vérifie ensuite que le projet Vercel correspond à `web.project`,
+actualise `API_PROXY_TARGET` et `NEXT_PUBLIC_API_URL`, puis compare la version
+de `web.url/api/v1/health` à celle de `api.health_url`. Si cette étape échoue,
+les variables GitHub peuvent déjà pointer vers la nouvelle API. Vérifier les
+accès au projet du portail et relancer sans réinitialiser la base.
 
 ### Après une bascule (check-list du rapport `[dev-switch]`)
 
@@ -164,8 +170,8 @@ faire. Seul l'échec du hook de la stack ACTIVE fait échouer le pipeline.
    *Apply*. Saisir les `sync:false` : `DB_URL` (Neon B), `APP_KEY`
    (régénérée), `SUPER_ADMIN_PASSWORD`, `FRONTEND_URL`.
 3. **Hook** : service `leopardo-dev-b` → Settings → Deploy Hook → ajouter le
-   secret GitHub `RENDER_DEPLOY_HOOK_URL_STACK_B`. Dès le prochain merge sur
-   `main`, la stack B se déploie toute seule (fan-out, § 6).
+   secret GitHub `RENDER_DEPLOY_HOOK_URL_STACK_B`. Lancer ensuite le workflow
+   de développement sur `main` et contrôler la version (§ 6).
 4. **Secrets CI** (optionnels mais recommandés) : `DEV_STACK_B_RENDER_API_KEY`
    (reseed à distance), front Vercel B : déployer une fois
    (`vercel deploy --prod` depuis `front/web`, projet du compte B, avec

@@ -1,5 +1,7 @@
 # État vérifié des volets dev/prod — 2026-09-09 (protocole P07)
 
+> Archive du 9 septembre 2026. Les anciennes cibles Render et Vercel de production sont historiques. Voir les [adresses actuelles](../../ops/DEPLOYMENT_URLS.md) et la [procédure VDS et Cloudflare](../../ops/PRODUCTION_VPS_CLOUDFLARE.md).
+
 Vérifié en live par la campagne QA A→Z (rapport `projects/qa-campaign` de l'agent PM).
 
 | Surface | URL | État 2026-09-09 |

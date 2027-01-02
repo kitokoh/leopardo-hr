@@ -1,10 +1,8 @@
 # DEPLOYMENT_URLS.md — URLs de déploiement actives (source : registre DOMAINS.md)
 
-> Livrable de l'épic #3765 (stabilisation production). Documente les URLs
-> **réellement actives** (services gratuits Render/Vercel/Cloudflare Pages),
-> les endpoints de santé et la procédure de déploiement.
-> Source de vérité des domaines : `docs/ops/DOMAINS.md` (garde
-> `check-canonical-domains.sh`).
+> Le [registre de développement](../../deploy/dev-stacks.json) décrit les cibles Render.
+> Pour la production, suivre le [guide VDS et Cloudflare](PRODUCTION_VPS_CLOUDFLARE.md).
+> Les relevés datés ci-dessous décrivent l'état observé à la date indiquée.
 
 ## Annuaire sur GitHub Pages
 
@@ -81,10 +79,10 @@ Pour modifier une observation partagée, proposer une PR sur [le registre public
 
 ## Volets dev & prod (vue matricielle — registre du protocole P07)
 
-| Volet | Déclencheur | API (Render) | Web (Vercel) | Admin (Cloudflare Pages) | Base de données |
+| Volet | Déclencheur | API | Web | Admin | Base de données |
 |---|---|---|---|---|---|
-| **dev** (continu) | push `main` (`deploy-main.yml`) | `gestionemployerbackend.onrender.com` | workspace dev — `gestionemployer-backend.vercel.app` + verticales `leopardo-<v>.vercel.app` | `leo-admin.pages.dev` | Neon (projet dev) |
-| **prod** (stable) | Release taguée `vX.Y.Z` (`deploy-prod.yml`) | `leopardo-prod.onrender.com` | workspace prod — `leopardo-prod.vercel.app` + verticales `leopardo-<v>-prod.vercel.app` | `leo-admin-prod.pages.dev` | Neon (branche `production`) |
+| Développement | Lancement manuel de `deploy-main.yml` sur `main` | `gestionemployerbackend.onrender.com` | `gestionemployer-backend.vercel.app` | `leo-admin.pages.dev` | Neon de développement |
+| Production | Tag de version pour l’API, publication séparée des interfaces | `api.semelsavunma.com.tr` | Cloudflare Workers | `leo-admin-prod.pages.dev` | PostgreSQL externe |
 
 Règles (P07) : 1 volet = 1 compte/workspace par fournisseur ; zéro clé prod dans le
 volet dev ; la prod ne se déploie que par tag ; la prod n'est jamais un environnement
@@ -102,71 +100,30 @@ aucun canal public (#3257).
   #4948 résolu — plus de service séparé attendu.
 - **Drivers (boot)** : `QUEUE_CONNECTION=database` fixe ; `CACHE_STORE`/`SESSION_DRIVER`
   automatiques (Redis si Upstash répond, sinon `file`) via `infra:probe-availability` (#5206/#5207).
-- **Staging** : `RENDER_STAGING_DEPLOY_HOOK_URL` (fallback hook prod si absent) ;
-  URL d'health-check staging : `STAGING_API_URL`
-  (défaut `https://gestionemployerbackend.onrender.com`).
-- **Rollback** : `RENDER_ROLLBACK_HOOK_URL` (déclenché en cas d'échec de deploy prod).
+- **Bascule de développement** — [procédure et contrôle du portail](DEV_STACK_ROTATION.md).
 
-## Surfaces prod (topologie tag `vX.Y.Z` — `deploy-prod.yml`)
+## Surfaces de production
 
-Vraie production, promue uniquement par un tag git validé (checks requis
-verts, tag ancêtre de `main`). Registre : `docs/ops/DOMAINS.md`.
-
-| Surface | URL | Service | Déployé par |
-|---|---|---|---|
-| API Laravel prod (base `/api/v1`) | `https://leopardo-prod.onrender.com` | Render prod (web service `leopardo-prod`, `srv-dacsr6gae00c73ddk150`) + Neon (projet `LEOPARDO`, branche `production`) | HTTP 200, DB ok, redis pong, queue database (0 job, 0 failed) — 2026-09-05 |
-| Vitrine / portail web prod | `https://leopardo-prod.vercel.app` | Vercel prod (projet `leopardo-prod`, équipe ibrahimkoubaye-6514) — `front/web` buildé avec `NEXT_PUBLIC_API_URL` → API prod | **indisponible** — HTTP 402 `DEPLOYMENT_DISABLED` 2026-12-04 (#10182) |
-| Admin plateforme prod | `https://leo-admin-prod.pages.dev` | Cloudflare Pages prod (projet `leo-admin-prod`, compte prod) — `front/admin-dashboard` buildé avec `VITE_API_URL` → API prod | HTTP 200 2026-09-05 |
-
-Dernière livraison prod des 3 surfaces : workflow_dispatch `deploy-prod.yml`
-du 2026-09-04 06:05 (recette). La chaîne automatique par Release (tag
-vX.Y.Z sur HEAD de main) reste à valider de bout en bout (run release.yml
-du tag v4.27.2 annulé). Voir `docs/ops/RENDER_DEV_PROD_TOPOLOGY.md`.
-
-Secrets GitHub requis (fail-closed) : `RENDER_PROD_API_KEY`,
-`RENDER_PROD_SERVICE_ID`, `PROD_RENDER_API_BASE_URL`,
-`VERCEL_PROD_TOKEN`, `VERCEL_PROD_ORG_ID`, `VERCEL_PROD_PROJECT_ID`,
-`CLOUDFLARE_PROD_API_TOKEN`, `CLOUDFLARE_PROD_ACCOUNT_ID`.
-Variables GitHub : `RENDER_PROD_SERVICE_ID`, `PROD_WEB_PROD_URL`,
-`PROD_ADMIN_PROD_URL` (liens `environment.url`, cosmétique).
-
-Côté API prod, `CORS_EXTRA_ORIGIN`/`ADMIN_DASHBOARD_URL` =
-`https://leo-admin-prod.pages.dev`, `FRONTEND_URL` =
-`https://leopardo-prod.vercel.app` (posés sur le service Render prod).
+L’API est servie sur [le VDS](https://api.semelsavunma.com.tr/api/v1/health).
+Le [guide de production](PRODUCTION_VPS_CLOUDFLARE.md) décrit les cibles
+Cloudflare, les contrôles de sauvegarde et le retour à l’image précédente.
 
 ## Déclenchement d'un déploiement
 
-**Prod (3 surfaces)** : pousser le tag `vX.Y.Z` sur HEAD de `main` →
-`release.yml` crée la GitHub Release → `deploy-prod.yml` (événement
-`release: published`) déploie API Render + web Vercel + admin CF Pages avec
-healthchecks. Alternative : `workflow_dispatch` de `deploy-prod.yml` avec un
-tag existant (gate : checks verts ; tag ≠ HEAD de main → avertissement).
+En production, le tag `vX.Y.Z` doit pointer sur le commit validé de `main`.
+Le workflow `release.yml` publie le manifeste et `deploy-prod.yml` déploie
+l’API sur le VDS. Les interfaces Cloudflare nécessitent un lancement distinct.
 
-
-```bash
-# Déploiement API/Web (Render) — via le hook secret (depuis GitHub Actions)
-curl -X POST "$RENDER_DEPLOY_HOOK_URL"
-
-# Vérification post-déploiement
-curl -s https://gestionemployerbackend.onrender.com/api/v1/health
-curl -s https://gestionemployerbackend.onrender.com/api/v1/health/ready
-```
-
-La version API attendue sur main : `APP_VERSION` = **4.24.0+**
-(`api/config/app.php`, défaut `env('APP_VERSION', '4.24.0')`).
-Critère de succès #3765 : `/api/v1/health` retourne v4.24.0+.
+En développement, lancer `deploy-main.yml` depuis GitHub Actions après les
+contrôles de `main`. Comparer `DEV_API_BASE_URL/health` et
+`DEV_WEB_URL/api/v1/health`. Les deux réponses doivent indiquer `ok`
+et la version du commit attendu.
 
 ## Variables d'environnement liées au déploiement
 
-| Variable | Usage | Valeur de référence |
-|---|---|---|
-| `RENDER_DEPLOY_HOOK_URL` | Webhook deploy prod | secret GitHub |
-| `RENDER_STAGING_DEPLOY_HOOK_URL` | Webhook deploy staging | secret GitHub (fallback prod) |
-| `RENDER_ROLLBACK_HOOK_URL` | Webhook rollback prod | secret GitHub |
-| `STAGING_API_URL` | Health-check staging / lien `environment.url` | `https://gestionemployerbackend.onrender.com` |
-| `LEOPARDO_API_URL` | Base API utilisée par la vitrine Next.js | résolue via `resolveBackendBaseUrl()` (défaut Render) |
-| `FRONTEND_URL` / `APP_URL` | URLs canoniques CORS/Sanctum | `https://gestionemployer-backend.vercel.app` / `https://gestionemployerbackend.onrender.com` |
-| `NEXT_PUBLIC_ENABLE_BLOG` | Activation du blog vitrine (#2906) | `true` (contenu prêt, activé 2026-08-18) |
+Le registre des variables de développement figure dans
+[DEV_STACK_ROTATION.md](DEV_STACK_ROTATION.md). Les variables de production
+et leurs usages figurent dans le [guide VDS](PRODUCTION_VPS_CLOUDFLARE.md).
 
 ## Domaines réservés (NXDOMAIN — NE PAS utiliser en default de build)
 
@@ -186,16 +143,18 @@ Critère de succès #3765 : `/api/v1/health` retourne v4.24.0+.
 > les valeurs sensibles (APP_KEY, DB_URL/DB_PASSWORD, tokens) vivent dans le
 > gestionnaire de secrets du VDS / les secrets GitHub, pas dans le dépôt.
 
-### Liens à jour
+### Relevé historique du 20 décembre 2026
+
+Les adresses ci-dessous sont celles de cette recette. Pour la cible actuelle, consulter le registre de développement.
 
 #### API (back)
 
 | Rôle | URL |
 |---|---|
-| **API dev — stack C (recommandée)** | `https://leopardo-dev-c.onrender.com/api/v1` |
+| **API dev — stack C (recette du 20 décembre)** | `https://leopardo-dev-c.onrender.com/api/v1` |
 | Health check | `https://leopardo-dev-c.onrender.com/api/v1/health` |
 | Documentation API (Blade) | `https://leopardo-dev-c.onrender.com/api/v1/docs` |
-| API dev — stack A (historique, quota épuisé) | `https://gestionemployerbackend.onrender.com/api/v1` |
+| API dev — stack A (réactivée le 1er janvier 2027) | `https://gestionemployerbackend.onrender.com/api/v1` |
 
 #### Fronts
 

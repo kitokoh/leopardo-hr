@@ -134,6 +134,16 @@ jobs:
           expected="$(curl -fsS --max-time 90 "${target%/}/health" | jq -er 'select(.status == "ok") | .version | strings | select(length > 0)')"
           project_id="${VERCEL_DEV_PROJECT_ID:-prj_RcRVAujaFul8WNZXxgnNKTb9lXdr}"
           team_id="${VERCEL_DEV_TEAM_ID:-team_pjMBnfirN9999uUp6Fg9u6F9}"
+          # Un jeton de développement peut désigner une autre stack. Refuser
+          # toute écriture tant que le projet ne correspond pas au portail.
+          project_name="$(jq -er --arg stack "$DEV_STACK" '.stacks[$stack].web.project | strings | select(length > 0)' deploy/dev-stacks.json)"
+          if ! curl -fsS --max-time 30 "https://api.vercel.com/v9/projects/${project_id}?teamId=${team_id}" \
+            -H "Authorization: Bearer ${VERCEL_DEV_TOKEN}" \
+            | jq -e --arg name "$project_name" --arg id "$project_id" --arg team "$team_id" \
+              '.id == $id and .name == $name and .accountId == $team' >/dev/null; then
+            echo "::error::Projet Vercel inaccessible ou différent du portail choisi. Aucune écriture Vercel."
+            exit 1
+          fi
           for key in API_PROXY_TARGET NEXT_PUBLIC_API_URL; do
             curl -fsS --max-time 30 -X POST "https://api.vercel.com/v10/projects/${project_id}/env?teamId=${team_id}&upsert=true" \
               -H "Authorization: Bearer ${VERCEL_DEV_TOKEN}" -H "Content-Type: application/json" \
@@ -142,7 +152,7 @@ jobs:
           done
           curl -fsS --max-time 60 -X POST "https://api.vercel.com/v13/deployments?teamId=${team_id}&forceNew=1" \
             -H "Authorization: Bearer ${VERCEL_DEV_TOKEN}" -H "Content-Type: application/json" \
-            -d "{\"name\":\"leopardo\",\"project\":\"${project_id}\",\"target\":\"production\",\"gitSource\":{\"type\":\"github\",\"repoId\":1061111898,\"ref\":\"main\"}}" \
+            -d "$(jq -nc --arg name "$project_name" --arg project "$project_id" '{name:$name,project:$project,target:"production",gitSource:{type:"github",repoId:1061111898,ref:"main"}}')" \
             | jq -e '.id | strings | select(length > 0)' >/dev/null
           for attempt in {1..30}; do
             if curl -fsS --max-time 10 "${portal%/}/api/v1/health" \
@@ -150,7 +160,8 @@ jobs:
               echo "Le portail de développement sert la version attendue."
               exit 0
             fi
-            sleep 15
+            echo "Portail en attente de la version de l’API (tentative ${attempt}/30)."
+            if [[ "$attempt" != 30 ]]; then sleep 15; fi
           done
           echo "::error::Le portail de développement ne sert pas la version de la nouvelle API."
           exit 1

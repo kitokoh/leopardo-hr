@@ -22,7 +22,7 @@ trap 'rm -rf -- "$tmp"' EXIT
 cd "$tmp"
 mkdir deploy
 cat > deploy/dev-stacks.json <<'JSON'
-{"stacks":{"a":{"api":{"base_url":"https://dev.invalid/api/v1"},"web":{"url":"https://portal.invalid"}}}}
+{"stacks":{"a":{"api":{"base_url":"https://dev.invalid/api/v1"},"web":{"url":"https://portal.invalid","project":"portal"}}}}
 JSON
 sleep() { :; }
 curl() {
@@ -32,6 +32,12 @@ curl() {
         echo '{"status":"fail"}'
       else
         echo '{"status":"ok","version":"abc1234"}'
+      fi ;;
+    *api.vercel.com/v9/*)
+      if [[ "$scenario" == unrelated ]]; then
+        echo '{"id":"prj_test","name":"other","accountId":"team_test"}'
+      else
+        echo '{"id":"prj_test","name":"portal","accountId":"team_test"}'
       fi ;;
     *api.vercel.com/v10/*)
       [[ "$scenario" != rejected && "$*" == *"upsert=true"* && "$*" == *"https://dev.invalid/api/v1"* ]] || return 22
@@ -56,6 +62,10 @@ if scenario=unhealthy API_BASE=https://dev.invalid bash -c "$health" >/dev/null;
   exit 1
 fi
 export DEV_STACK=a VERCEL_DEV_TOKEN=test VERCEL_DEV_PROJECT_ID=prj_test VERCEL_DEV_TEAM_ID=team_test
+if scenario=unrelated bash -c "$proxy" >/dev/null || [[ -e updates ]]; then
+  echo 'Le mauvais projet aurait pu être modifié.' >&2
+  exit 1
+fi
 scenario=ok bash -c "$proxy"
 grep -q 'API_PROXY_TARGET' updates
 grep -q 'NEXT_PUBLIC_API_URL' updates
