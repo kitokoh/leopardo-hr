@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import {
@@ -93,7 +94,7 @@ export function surfacePlan(target, env = {}) {
     const workerOrigin = `https://${worker_name}.leopardo-prod.workers.dev`;
     const allowedSiteOrigins = new Set([canonical[id], workerOrigin]);
     const siteUrl = authorizedOrigin(
-      selected ? (override || workerOrigin) : canonical[id],
+      override || workerOrigin,
       allowedSiteOrigins,
       `vitrine ${id}`,
     );
@@ -116,6 +117,43 @@ export function surfaceConfig(vertical, env = {}) {
   if (matches.length !== 1) throw new Error('Vitrine absente ou dupliquée dans le manifeste.');
   return matches[0];
 }
+
+// Read the selected Git tree as data. Never import code from a candidate tag.
+export function verifySurfaceCandidate(plan, read) {
+  if (!plan.include.length) throw new Error('Aucune vitrine à valider.');
+  if (!read('front/web/src/lib/dashboard-app-url.ts').includes('NEXT_PUBLIC_PORTAL_APP_URL') ||
+      !read('infra/cloudflare/smoke-professional-surface.mjs').includes('professionalSurfaceSmokeContracts')) {
+    throw new Error('Le candidat ne contient pas le contrôle des liens professionnels.');
+  }
+  const contracts = read('infra/cloudflare/surface-smoke-contracts.mjs');
+  for (const { vertical, app_dir: dir } of plan.include) {
+    if (vertical === 'careers') {
+      if (!read(`${dir}/src/proxy.ts`).includes('CAREERS_SURFACE') ||
+          !read(`${dir}/src/app/(surface)/emploi/suivi/page.tsx`).includes('@web/app/emploi/suivi/page') ||
+          !contracts.includes("candidatePath: '/emploi/suivi'") ||
+          !read('infra/cloudflare/smoke-careers-surface.mjs').includes('smokeCareersSurface')) {
+        throw new Error('Contrat GET Khedma incomplet.');
+      }
+      continue;
+    }
+    const pack = vertical === 'travel' ? 'agence-de-voyage' : vertical;
+    const entry = contracts.split('\n').find(line => line.trimStart().startsWith(`${vertical}:`));
+    const config = read(`${dir}/next.config.ts`);
+    if (!entry?.includes(`pack: '${pack}'`) ||
+        !config.replaceAll('"', "'").includes(`NEXT_PUBLIC_STANDALONE_TENANT_SURFACE: '${vertical}'`)) {
+      throw new Error(`Raccordement incomplet pour ${vertical}.`);
+    }
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  console.log(JSON.stringify(surfacePlan(process.argv[2], process.env)));
+  const plan = surfacePlan(process.argv[2], process.env);
+  if (process.argv.length > 3) {
+    const sha = process.argv[4] ?? '';
+    if (process.argv[3] !== '--candidate' || !/^[0-9a-f]{40}$/.test(sha)) {
+      throw new Error('SHA complet du candidat requis.');
+    }
+    verifySurfaceCandidate(plan, path => execFileSync('git', ['show', `${sha}:${path}`], { encoding: 'utf8' }));
+  }
+  console.log(JSON.stringify(plan));
 }

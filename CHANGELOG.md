@@ -6,6 +6,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Tests & CI
 
+- Cloudflare utilise les mêmes adresses de vitrines en publication groupée et ciblée. La prévisualisation vérifie les contrats du commit sélectionné, y compris le suivi de candidature Khedma. Les vitrines attendent la publication des formulaires du portail et du tableau de bord.
 - Le développement utilise de nouveau l’API Render A. La sonde de santé accepte les adresses déjà versionnées. La bascule vérifie que le portail Vercel sert la version de la nouvelle API et signale tout échec de mise à jour.
 - Les tests de lecture PDF distinguent le module indisponible du document illisible et vérifient le repli sur le texte sans dépendre du démarrage à froid de pdf.js.
 - #9978 — Retrait de 95 exceptions PHPStan sur les avances sur salaire, les pages manager, la réconciliation des factures et les règlements Gvoyage. Les tests vérifient aussi le montant au rejeu et l’existence des factures après réconciliation. Le plafond du 1er janvier reste fixé à 2 335 occurrences.
