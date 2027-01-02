@@ -13,7 +13,7 @@
    (`COULEURS.md` ↔ code — garde `dev-hub/tools/check-design-token-sync.py`), golden tests,
    inventaire `docs/REFERENTIEL_PRODUIT/DESIGN_TOKENS_INVENTAIRE.md` mis à jour.
 3. **Architecture 2 volets (protocole P07)** : rejouer sa checklist : registre des
-   environnements à jour (`docs/ops/ETAT_DEV_PROD_2026-09-09.md`, `DOMAINS.md`), versions
+   environnements à jour ([développement](../../ops/DEV_STACK_ROTATION.md), [production](../../ops/PRODUCTION_VPS_CLOUDFLARE.md)), versions
    dev/prod relevées, secrets/backups/monitoring OK.
 4. **RETEX** : tri des issues `retex` en attente (verdict : à faire / à documenter /
    wontfix / à fondre dans un protocole) — cf. `docs/GESTION_PROJET/MOISSON_LECONS.md` (leçons).

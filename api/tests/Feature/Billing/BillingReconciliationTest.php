@@ -8,6 +8,7 @@ use App\Core\Tenant\Domain\Models\Company;
 use App\Modules\Billing\Domain\Models\Invoice;
 use App\Modules\Billing\Domain\Models\Subscription;
 use App\Modules\Payroll\Domain\Models\Payment;
+use Illuminate\Testing\PendingCommand;
 use Tests\Support\CreatesMvpSchema;
 use Tests\TestCase;
 
@@ -88,17 +89,25 @@ class BillingReconciliationTest extends TestCase
         return $payment;
     }
 
+    private function reconcilePayments(bool $apply = false): PendingCommand
+    {
+        $command = $this->artisan('billing:reconcile-payments', $apply ? ['--apply' => true] : []);
+        $this->assertInstanceOf(PendingCommand::class, $command);
+
+        return $command;
+    }
+
     public function test_dry_run_does_not_mutate_anything(): void
     {
         $company = $this->companyWithSubscription();
         $invoice = $this->invoice($company, 'sent');
         $this->completedPayment($company, $invoice, '100.00');
 
-        $this->artisan('billing:reconcile-payments')
+        $this->reconcilePayments()
             ->assertExitCode(2)
             ->expectsOutputToContain('payment_completed_invoice_not_paid');
 
-        $this->assertSame('sent', $invoice->fresh()->status);
+        $this->assertSame('sent', $invoice->refresh()->status);
     }
 
     public function test_apply_marks_invoice_paid_when_amount_matches(): void
@@ -107,11 +116,12 @@ class BillingReconciliationTest extends TestCase
         $invoice = $this->invoice($company, 'sent', '100.00');
         $this->completedPayment($company, $invoice, '100.00');
 
-        $this->artisan('billing:reconcile-payments --apply')
+        $this->reconcilePayments(apply: true)
             ->assertExitCode(0);
 
-        $this->assertSame('paid', $invoice->fresh()->status);
-        $this->assertNotNull($invoice->fresh()->paid_at);
+        $invoice->refresh();
+        $this->assertSame('paid', $invoice->status);
+        $this->assertNotNull($invoice->paid_at);
     }
 
     public function test_apply_is_idempotent(): void
@@ -120,10 +130,10 @@ class BillingReconciliationTest extends TestCase
         $invoice = $this->invoice($company, 'sent', '100.00');
         $this->completedPayment($company, $invoice, '100.00');
 
-        $this->artisan('billing:reconcile-payments --apply')->assertExitCode(0);
-        $this->artisan('billing:reconcile-payments --apply')->assertExitCode(0);
+        $this->reconcilePayments(apply: true)->assertExitCode(0);
+        $this->reconcilePayments(apply: true)->assertExitCode(0);
 
-        $this->assertSame('paid', $invoice->fresh()->status);
+        $this->assertSame('paid', $invoice->refresh()->status);
     }
 
     public function test_amount_mismatch_is_reported_never_corrected(): void
@@ -132,11 +142,11 @@ class BillingReconciliationTest extends TestCase
         $invoice = $this->invoice($company, 'sent', '100.00');
         $this->completedPayment($company, $invoice, '90.00');
 
-        $this->artisan('billing:reconcile-payments --apply')
+        $this->reconcilePayments(apply: true)
             ->assertExitCode(2)
             ->expectsOutputToContain('amount_mismatch');
 
-        $this->assertSame('sent', $invoice->fresh()->status);
+        $this->assertSame('sent', $invoice->refresh()->status);
     }
 
     public function test_invoice_paid_without_payment_is_reported(): void
@@ -144,7 +154,7 @@ class BillingReconciliationTest extends TestCase
         $company = $this->companyWithSubscription();
         $this->invoice($company, 'paid', '100.00');
 
-        $this->artisan('billing:reconcile-payments')
+        $this->reconcilePayments()
             ->assertExitCode(2)
             ->expectsOutputToContain('invoice_paid_without_payment');
     }
@@ -156,7 +166,7 @@ class BillingReconciliationTest extends TestCase
         $this->completedPayment($company, $invoice, '100.00', 'pi_dup_1234567890');
         $this->completedPayment($company, $invoice, '100.00', 'pi_dup_1234567890');
 
-        $this->artisan('billing:reconcile-payments')
+        $this->reconcilePayments()
             ->assertExitCode(2)
             ->expectsOutputToContain('duplicate_provider_reference');
     }
@@ -173,10 +183,10 @@ class BillingReconciliationTest extends TestCase
         $invoiceB = $this->invoice($companyB, 'sent', '75.00');
         $this->completedPayment($companyB, $invoiceB, '75.00');
 
-        $this->artisan('billing:reconcile-payments --apply')
+        $this->reconcilePayments(apply: true)
             ->assertExitCode(0);
 
-        $this->assertSame('paid', $invoiceA->fresh()->status);
-        $this->assertSame('paid', $invoiceB->fresh()->status);
+        $this->assertSame('paid', $invoiceA->refresh()->status);
+        $this->assertSame('paid', $invoiceB->refresh()->status);
     }
 }

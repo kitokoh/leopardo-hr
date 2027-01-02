@@ -2562,18 +2562,6 @@ parameters:
 			path: app/Modules/Payroll/Interfaces/Api/V1/Controllers/SalaryAdvanceController.php
 
 		-
-			message: '#^Method App\\Modules\\Payroll\\Interfaces\\Api\\V1\\Requests\\DecideSalaryAdvanceRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Modules/Payroll/Interfaces/Api/V1/Requests/DecideSalaryAdvanceRequest.php
-
-		-
-			message: '#^Method App\\Modules\\Payroll\\Interfaces\\Api\\V1\\Requests\\DisputeSalaryAdvanceRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Modules/Payroll/Interfaces/Api/V1/Requests/DisputeSalaryAdvanceRequest.php
-
-		-
 			message: '#^Access to an undefined property App\\Core\\Auth\\Domain\\Models\\Employee\|App\\Core\\Auth\\Domain\\Models\\User\|App\\Core\\Tenant\\Domain\\Models\\SuperAdmin\:\:\$company_id\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2584,12 +2572,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: app/Modules/Payroll/Interfaces/Api/V1/Requests/PayrollIndexRequest.php
-
-		-
-			message: '#^Method App\\Modules\\Payroll\\Interfaces\\Api\\V1\\Requests\\ResolveSalaryAdvanceDisputeRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Modules/Payroll/Interfaces/Api/V1/Requests/ResolveSalaryAdvanceDisputeRequest.php
 
 		-
 			message: '#^Method App\\Modules\\Payroll\\Interfaces\\Api\\V1\\Requests\\SalaryAdvanceIndexRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
@@ -3572,24 +3554,6 @@ parameters:
 			identifier: method.nonObject
 			count: 1
 			path: tests/Feature/Billing/BillingIsolationTest.php
-
-		-
-			message: '#^Cannot access property \$paid_at on App\\Modules\\Billing\\Domain\\Models\\Invoice\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: tests/Feature/Billing/BillingReconciliationTest.php
-
-		-
-			message: '#^Cannot access property \$status on App\\Modules\\Billing\\Domain\\Models\\Invoice\|null\.$#'
-			identifier: property.nonObject
-			count: 6
-			path: tests/Feature/Billing/BillingReconciliationTest.php
-
-		-
-			message: '#^Cannot call method assertExitCode\(\) on Illuminate\\Testing\\PendingCommand\|int\.$#'
-			identifier: method.nonObject
-			count: 8
-			path: tests/Feature/Billing/BillingReconciliationTest.php
 
 		-
 			message: '#^Method Tests\\Feature\\Billing\\GenerateMonthlyInvoicesTest\:\:activeSubscription\(\) invoked with 0 parameters, 1 required\.$#'
@@ -5989,66 +5953,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: tests/Feature/Travel/TravelRoundTripTest.php
-
-		-
-			message: '#^Access to an undefined property Tests\\Feature\\Travel\\TravelSalesSettlementTest\:\:\$companyA\.$#'
-			identifier: property.notFound
-			count: 8
-			path: tests/Feature/Travel/TravelSalesSettlementTest.php
-
-		-
-			message: '#^Cannot access property \$confirmed_amount_minor on int\|string\.$#'
-			identifier: property.nonObject
-			count: 4
-			path: tests/Feature/Travel/TravelSalesSettlementTest.php
-
-		-
-			message: '#^Cannot access property \$confirmed_payments_count on int\|string\.$#'
-			identifier: property.nonObject
-			count: 2
-			path: tests/Feature/Travel/TravelSalesSettlementTest.php
-
-		-
-			message: '#^Cannot access property \$net_amount_minor on int\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: tests/Feature/Travel/TravelSalesSettlementTest.php
-
-		-
-			message: '#^Cannot access property \$refunded_amount_minor on int\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: tests/Feature/Travel/TravelSalesSettlementTest.php
-
-		-
-			message: '#^Cannot access property \$refunded_count on int\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: tests/Feature/Travel/TravelSalesSettlementTest.php
-
-		-
-			message: '#^Offset ''confirmed_amount_minor'' might not exist on array\<string, int\|string\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: tests/Feature/Travel/TravelSalesSettlementTest.php
-
-		-
-			message: '#^Offset ''settlement'' might not exist on array\<string, int\|string\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 4
-			path: tests/Feature/Travel/TravelSalesSettlementTest.php
-
-		-
-			message: '#^Parameter \#2 \$from of method App\\Modules\\TravelAgency\\Infrastructure\\Services\\TravelSalesSettlementService\:\:settle\(\) expects string, Illuminate\\Support\\Carbon given\.$#'
-			identifier: argument.type
-			count: 4
-			path: tests/Feature/Travel/TravelSalesSettlementTest.php
-
-		-
-			message: '#^Parameter \#3 \$to of method App\\Modules\\TravelAgency\\Infrastructure\\Services\\TravelSalesSettlementService\:\:settle\(\) expects string, Illuminate\\Support\\Carbon given\.$#'
-			identifier: argument.type
-			count: 4
-			path: tests/Feature/Travel/TravelSalesSettlementTest.php
 
 		-
 			message: '#^Parameter \$passengers of method App\\Modules\\TravelAgency\\Application\\Actions\\CreateBookingAction\:\:execute\(\) expects list\<array\{full_name\: string, birth_date\?\: string\|null, document_type\?\: string\|null, document_number\?\: string\|null, age_category\: string, class_id\: int, seat_number\?\: int\|null\}\>, list\<array\<string, mixed\>\> given\.$#'

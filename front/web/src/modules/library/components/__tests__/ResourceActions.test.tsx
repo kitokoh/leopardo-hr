@@ -1,7 +1,17 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { getDocument } from 'pdfjs-dist';
 import { ResourceActions } from '../ResourceActions';
 import type { AccessCapabilities } from '../../lib/access';
+
+// Le lecteur réel doit tenter d'ouvrir le document avant de proposer le texte.
+// Le délai de chargement de pdf.js sous jsdom ne fait pas partie du contrat.
+jest.mock('pdfjs-dist', () => ({
+  GlobalWorkerOptions: {},
+  getDocument: jest.fn(() => ({
+    promise: Promise.reject(new Error('Document PDF illisible')),
+  })),
+}));
 
 /**
  * Tests des actions d'une ressource — lecture, téléchargement autorisé/refusé,
@@ -116,7 +126,7 @@ describe('ResourceActions', () => {
  * blanc.
  */
 describe('ResourceActions — sélection du lecteur', () => {
-  it('monte le lecteur PDF pour un format `pdf`', async () => {
+  it('ouvre le PDF puis affiche le texte si le document est illisible', async () => {
     render(
       <ResourceActions
         slug="s"
@@ -131,15 +141,16 @@ describe('ResourceActions — sélection du lecteur', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Lire en ligne/ }));
 
-    // Le lecteur PDF est monté : sa barre d'outils est présente (le lecteur
-    // texte, lui, n'a ni zoom ni plein écran).
+    // Les deux lecteurs ont une barre d'outils. Seul le PDF charge le fichier.
+    expect(screen.getByText(readerCopy.loading)).toBeInTheDocument();
+    expect(screen.queryByText('Repli texte.')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Zoom avant')).toBeInTheDocument();
     expect(screen.getByLabelText('Plein écran')).toBeInTheDocument();
 
-    // pdf.js est indisponible sous jsdom : le lecteur appelle `onFallback` et
-    // le lecteur texte prend le relais — on attend la fin de l'effet pour ne
-    // pas laisser d'état mis à jour après la fin du test.
     expect(await screen.findByText('Repli texte.')).toBeInTheDocument();
+    expect(getDocument).toHaveBeenCalledWith({ url: '/f' });
+    expect(screen.queryByText(readerCopy.loading)).not.toBeInTheDocument();
+    expect(screen.queryByText(readerCopy.error)).not.toBeInTheDocument();
   });
 
   it('retombe sur le lecteur texte si le rendu EPUB échoue', async () => {

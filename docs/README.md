@@ -201,7 +201,7 @@ Création de `domains/`, `platforms/`, `quality/`… et déplacement des dossier
 | [`REFERENTIEL_PRODUIT/TERMES.md`](REFERENTIEL_PRODUIT/TERMES.md) · [`MESSAGE.md`](REFERENTIEL_PRODUIT/MESSAGE.md) · [`METRIQUES_VITRINE.md`](REFERENTIEL_PRODUIT/METRIQUES_VITRINE.md) | Lexique public, message canonique, métriques datées |
 | [`desktop/`](desktop/) | Documentation desktop (tranches verticales, P06) |
 | [`../dev-hub/tools/`](../dev-hub/tools/) | Outils de garde & vérification (voir REGISTRE_GARDES.md) |
-| [`ops/ETAT_DEV_PROD_2026-09-09.md`](ops/ETAT_DEV_PROD_2026-09-09.md) | État des volets dev/prod (2026-09-09) |
+| [Développement](ops/DEV_STACK_ROTATION.md) et [production](ops/PRODUCTION_VPS_CLOUDFLARE.md) | Procédures actuelles et [état historique du 9 septembre](archive/ops/ETAT_DEV_PROD_2026-09-09.md) |
 | [`ops/HEALTH_ENDPOINTS.md`](ops/HEALTH_ENDPOINTS.md) | Sondes de santé API (#7255) |
 
 ### 🧭 Contexte & conception
