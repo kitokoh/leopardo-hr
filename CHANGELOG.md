@@ -6,6 +6,7 @@ Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
 ### Tests & CI
 
+- Le développement utilise de nouveau l’API Render A. La sonde de santé accepte les adresses déjà versionnées. La bascule vérifie que le portail Vercel sert la version de la nouvelle API et signale tout échec de mise à jour.
 - Les tests de lecture PDF distinguent le module indisponible du document illisible et vérifient le repli sur le texte sans dépendre du démarrage à froid de pdf.js.
 - #9978 — Retrait de 95 exceptions PHPStan sur les avances sur salaire, les pages manager, la réconciliation des factures et les règlements Gvoyage. Les tests vérifient aussi le montant au rejeu et l’existence des factures après réconciliation. Le plafond du 1er janvier reste fixé à 2 335 occurrences.
 - #10645 — À l’arrivée depuis Zeat ou Gvoyage, le tableau de bord restaure le profil avec le cookie de session avant de vérifier les droits. La recette suit le délai anti-spam, lit le message complet dans Mailpit et échoue si l’espace reste verrouillé après inscription.

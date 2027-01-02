@@ -200,6 +200,9 @@ jobs:
       - name: Development watchdog regression tests (#10786)
         run: bash dev-hub/tools/tests/dev-watchdog.test.sh
 
+      - name: Development API and proxy routing regression tests
+        run: bash dev-hub/tools/tests/dev-routing.test.sh
+
       - name: Migration basename collision guard (issue #1962)
         run: bash dev-hub/tools/check-migration-basename-collisions.sh
 

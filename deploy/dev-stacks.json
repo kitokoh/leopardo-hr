@@ -3,12 +3,19 @@
   "version": 1,
   "tier": "dev",
   "description": "Registre des stacks du tier DEV (épic #8659). Une stack = un ensemble complet {API Render + DB Neon + KV + front Vercel + admin Pages} hébergé sur UN jeu de comptes distinct. La PROD est hors de ce registre (render.prod.yaml, deploy-prod.yml — inchangée). Source de vérité humaine ; les pointeurs runtime vivent dans les variables du dépôt (DEV_ACTIVE_STACK, DEV_API_BASE_URL...) synchronisées par scripts/dev-stack-switch.sh.",
-  "active_stack": "b",
-  "updated_at": "2026-11-28",
+  "active_stack": "a",
+  "updated_at": "2027-01-02",
   "stacks": {
     "a": {
-      "status": "suspended",
-      "status_note": "Render suspenders=[billing], service down depuis 2026-09-20 (constaté à nouveau le 2026-10-18 : GET /api/v1/health → HTTP 503). Ne repasse pas tout seul : le quota 750 h/mois du workspace est épuisé et le service reste suspendu jusqu'à upgrade/paiment. NE PAS basculer dessus.",
+      "status": "active",
+      "status_note": "Réactivée le 1er janvier sans réinitialisation de la base de développement. DEV_ACTIVE_STACK et DEV_API_BASE_URL pointent vers A.",
+      "last_verified": {
+        "health_http": 200,
+        "version": "f57670b",
+        "checked_at": "2027-01-02T01:49Z",
+        "platform_login_http": null,
+        "note": "Version confirmée sur /api/v1/health après la bascule. Le contrôle de déploiement de développement est vert dans les exécutions 53181142913 et 53221258948."
+      },
       "accounts": {
         "render": "africanovatech",
         "neon": "compte principal (projet leopardorh)",
@@ -51,8 +58,8 @@
       }
     },
     "b": {
-      "status": "suspended",
-      "status_note": "SUSPENDUE constatée le 2026-11-28 : GET https://leopardo-dev-b.onrender.com/api/v1/health → HTTP 503 « Service Suspended » (page Render). Le quota 750 h/mois du workspace est épuisé — même cause que la stack A. Le registre la déclarait `active` depuis le 2026-10-18 sans re-mesure (41 jours) : c'est la dérive que l'issue #10043 a révélée et que dev-hub/tools/check-dev-stack-registry.sh (R4) interdit désormais. NE PAS basculer dessus tant que le service n'est pas réactivé côté Render.",
+      "status": "degraded",
+      "status_note": "Le 1er janvier 2027, Render accepte le déclenchement mais aucune nouvelle instance n’est détectée en 20 minutes. Le contrôle direct expire après 115 secondes. Vérifier le service avant toute réactivation.",
       "accounts": {
         "render": "ibrahim.ali (tea-db9tcsbncjis73ajl2p0)",
         "neon": "nour (org-spring-pond-49296155 → projet leopardo-dev-b)",
@@ -93,11 +100,11 @@
       },
       "provisioned_at": "2026-10-18",
       "last_verified": {
-        "health_http": 503,
+        "health_http": null,
         "version": null,
-        "checked_at": "2026-11-28T19:20Z",
+        "checked_at": "2027-01-01T17:22Z",
         "platform_login_http": null,
-        "note": "Mesure du 2026-11-28 : 503 Service Suspended sur /api/v1/health. Aucune version servie."
+        "note": "Aucune réponse HTTP de /api/v1/health. La suspension observée le 28 novembre 2026 n’est pas reconfirmée."
       }
     },
     "c": {

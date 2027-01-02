@@ -113,36 +113,47 @@ jobs:
           scripts/dev-stack-switch.sh "${args[@]}" | tee /tmp/switch.log
 
       - name: Propager API_PROXY_TARGET sur Vercel (proxy runtime #8710)
+        id: proxy
         if: steps.run.outcome == 'success'
         shell: bash
         env:
+          DEV_STACK: ${{ inputs.stack }}
           VERCEL_DEV_TOKEN: ${{ secrets.VERCEL_DEV_TOKEN }}
           VERCEL_DEV_PROJECT_ID: ${{ vars.VERCEL_DEV_PROJECT_ID }}
           VERCEL_DEV_TEAM_ID: ${{ vars.VERCEL_DEV_TEAM_ID }}
         run: |
           set -euo pipefail
-          # Le proxy Next résout sa cible au RUNTIME via API_PROXY_TARGET (#8710) :
-          # sans cette propagation, une bascule auto laisserait le proxy appeler
-          # l'ancienne stack. Secret absent → étape sautée avec warning (pas de
-          # casse de la bascule Render, mais le proxy ne suivrait pas).
+          # Les variables GitHub sont lues avant la bascule. Résoudre la cible
+          # dans le même registre que le script pour ne pas réutiliser l'ancienne.
           if [[ -z "${VERCEL_DEV_TOKEN:-}" ]]; then
-            echo "::warning::VERCEL_DEV_TOKEN absent — propagation Vercel sautée. Poser API_PROXY_TARGET à la main puis redeployer le proxy."
-            exit 0
+            echo "::error::VERCEL_DEV_TOKEN absent. La bascule du portail de développement reste à faire."
+            exit 1
           fi
-          target="${{ vars.DEV_API_BASE_URL }}"
+          target="$(jq -er --arg stack "$DEV_STACK" '.stacks[$stack].api.base_url | select(startswith("https://"))' deploy/dev-stacks.json)"
+          portal="$(jq -er --arg stack "$DEV_STACK" '.stacks[$stack].web.url | select(startswith("https://"))' deploy/dev-stacks.json)"
+          expected="$(curl -fsS --max-time 90 "${target%/}/health" | jq -er 'select(.status == "ok") | .version | strings | select(length > 0)')"
           project_id="${VERCEL_DEV_PROJECT_ID:-prj_RcRVAujaFul8WNZXxgnNKTb9lXdr}"
           team_id="${VERCEL_DEV_TEAM_ID:-team_pjMBnfirN9999uUp6Fg9u6F9}"
           for key in API_PROXY_TARGET NEXT_PUBLIC_API_URL; do
-            curl -sS -X POST "https://api.vercel.com/v10/projects/${project_id}/env?teamId=${team_id}" \
+            curl -fsS --max-time 30 -X POST "https://api.vercel.com/v10/projects/${project_id}/env?teamId=${team_id}&upsert=true" \
               -H "Authorization: Bearer ${VERCEL_DEV_TOKEN}" -H "Content-Type: application/json" \
-              -d "{\"key\":\"${key}\",\"value\":\"${target}\",\"target\":[\"production\",\"preview\"],\"type\":\"plain\"}" \
+              -d "$(jq -nc --arg key "$key" --arg value "$target" '{key:$key,value:$value,target:["production","preview"],type:"plain"}')" \
               >/dev/null
           done
-          curl -sS -X POST "https://api.vercel.com/v13/deployments?teamId=${team_id}&forceNew=1" \
+          curl -fsS --max-time 60 -X POST "https://api.vercel.com/v13/deployments?teamId=${team_id}&forceNew=1" \
             -H "Authorization: Bearer ${VERCEL_DEV_TOKEN}" -H "Content-Type: application/json" \
             -d "{\"name\":\"leopardo\",\"project\":\"${project_id}\",\"target\":\"production\",\"gitSource\":{\"type\":\"github\",\"repoId\":1061111898,\"ref\":\"main\"}}" \
-            >/dev/null
-          echo "Proxy Vercel propagé vers ${target} + redeploy déclenché."
+            | jq -e '.id | strings | select(length > 0)' >/dev/null
+          for attempt in {1..30}; do
+            if curl -fsS --max-time 10 "${portal%/}/api/v1/health" \
+              | jq -e --arg version "$expected" '.status == "ok" and .version == $version' >/dev/null; then
+              echo "Le portail de développement sert la version attendue."
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::Le portail de développement ne sert pas la version de la nouvelle API."
+          exit 1
 
       - name: Rapport de bascule (issue [dev-switch])
         if: always()
@@ -151,8 +162,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          outcome="${{ steps.run.outcome }}"
-          if [[ "$outcome" == "success" ]]; then
+          if [[ "${{ steps.run.outcome }}" == "success" && "${{ steps.proxy.outcome }}" == "success" ]]; then
             title="[dev-switch] Bascule dev → stack ${{ inputs.stack }} (${{ github.event_name }})"
             body="$(printf '%s\n\n%s\n%s\n\n%s\n\n%s' \
               "Bascule **réussie** le $(date -u '+%Y-%m-%d %H:%M UTC') (déclencheur : ${{ github.event_name }}, seed=${{ inputs.seed }})." \

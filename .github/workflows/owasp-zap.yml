@@ -87,8 +87,9 @@ jobs:
       - name: Resolve target URL
         id: target
         shell: bash
+        env:
+          INPUT_URL: ${{ github.event.inputs.target_url }}
         run: |
-          INPUT_URL="${{ github.event.inputs.target_url }}"
           URL="${INPUT_URL:-${DEFAULT_ZAP_TARGET_URL}}"
           URL="${URL%/}"
           echo "url=${URL}" >> "$GITHUB_OUTPUT"
@@ -96,11 +97,19 @@ jobs:
 
       - name: Wait for health endpoint
         shell: bash
+        env:
+          API_BASE: ${{ steps.target.outputs.url }}
         run: |
           set -euo pipefail
-          URL="${{ steps.target.outputs.url }}/api/v1/health"
+          # DEV_API_BASE_URL contient déjà /api/v1 sur les stacks Render.
+          URL="${API_BASE%/}"
+          case "$URL" in
+            */health) ;;
+            */api/v1) URL="$URL/health" ;;
+            *) URL="$URL/api/v1/health" ;;
+          esac
           for attempt in {1..6}; do
-            if grep -q '"status"' <<< "$(curl --fail --silent --show-error "${URL}")"; then
+            if curl --fail --silent --show-error --max-time 30 "${URL}" | jq -e '.status == "ok"' >/dev/null; then
               echo "API health endpoint is ready."
               exit 0
             fi
